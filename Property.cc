@@ -1,0 +1,69 @@
+#include "Property.h"
+#include "util.h"
+#include <stdexcept>
+
+void Property::setImprovementCount(int newCount) {
+    improvementCount = newCount;
+}
+
+Property::Property(int position, string name,
+                   int price, string owner,
+                   int improvementCount)
+                  : Tile{position, name}
+                  , owner{owner}
+                  , price{price}
+                  , improvementCount{improvementCount} {}
+
+string Property::assignOwner(string player) {
+    if (player == owner) throw new invalid_argument("cannot transfer property to self");
+    if (improvementCount > 0) throw new logic_error("cannot transfer property with improvements");
+    owner = player;
+    if (improvementCount == -1) return "mortgaged " + to_string(price * UNMORTGAGE_TAX);
+    return "";
+}
+
+string Property::mortgage() {
+    if (improvementCount > 0) throw new logic_error("cannot mortgage property with improvements");
+    improvementCount = -1;
+    return "payment Bank " + owner + " " + to_string(price*MORTGAGE_RATE);
+}
+
+string Property::unmortgage() {
+    improvementCount = 0;
+    int cost = price * (MORTGAGE_RATE + UNMORTGAGE_TAX);
+    return "payment " + owner + " Bank " + to_string(cost);
+}
+
+string Property::getOwner() {
+    return owner;
+}
+
+int Property::getImprovementCount() {
+    return improvementCount;
+}
+
+int Property::getPlayerOwnCount() {
+    return playerOwnCount;
+}
+
+void Property::updateOwnCount(int newCount) {
+    playerOwnCount = newCount;
+}
+
+string Property::onLandMessage(string player) {
+    string message = player + " landed on ";
+    if (owner == "Bank") {
+        message += "an unowned ";
+    } else if (owner == player) {
+        message += "their own ";
+    } else {
+        message += owner + "'s ";
+    }
+    message += getName() + ".";
+    return message;
+}
+
+string Property::landed(string player) {
+    if (owner == "Bank") return "property " + player + " " + to_string(price);
+    return "";
+}

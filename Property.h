@@ -1,0 +1,33 @@
+#ifndef PROPERTY_H
+#define PROPERTY_H
+
+#include "Tile.h"
+using namespace std;
+
+class Property: public Tile {
+    string owner;
+    const int price;
+    int improvementCount; // if -1, then this was mortgaged
+    int playerOwnCount;
+
+protected:
+    void setImprovementCount(int newCount);
+
+public:
+    Property(int position, string name,
+             int price, string owner = "Bank",
+             int improvementCount = 0);
+    // assumes transaction has been made, returns mortgaged if mortgaged,
+    // or throws a logic_error if there are improvements present
+    string assignOwner(string player);
+    string mortgage();
+    string unmortgage();
+    string getOwner();
+    int getImprovementCount();
+    int getPlayerOwnCount();
+    void updateOwnCount(int newCount);
+    string onLandMessage(string player) override;
+    virtual string landed(string player) override;
+};
+
+#endif

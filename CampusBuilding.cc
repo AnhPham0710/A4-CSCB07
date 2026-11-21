@@ -1,0 +1,42 @@
+#include "CampusBuilding.h"
+#include <stdexcept>
+
+CampusBuilding::CampusBuilding(int position, int price,
+                               string name, int monopolyThreshold,
+                               string monopolyBlock,
+                               int improvementCost,
+                               vector<int> &rent,
+                               string owner,
+                               int improvementCount)
+                              : Property{position, name, price, owner, improvementCount}
+                              , monopolyThreshold{monopolyThreshold}
+                              , monopolyBlock{monopolyBlock}
+                              , improvementCost{improvementCost}
+                              , rent{rent} {}
+
+string CampusBuilding::landed(string player) {
+    string message = Property::landed(player);
+    if (message != "") return message;
+
+    if (getOwner() == player) {
+        return "";
+    }
+
+    int improvs = getImprovementCount();
+    bool monopoly = getPlayerOwnCount() == monopolyThreshold;
+    int cost = rent[improvs];
+    if (improvs == 0 && monopoly) cost *= 2;
+
+    return "payment " + player + " " + getOwner() + " " + to_string(cost);
+}
+
+string CampusBuilding::updateImprovementCount(int newCount) {
+    if (newCount > 5) throw new invalid_argument("cannot add improvements beyond 5");
+    int diff = newCount - getImprovementCount();
+    int cost = diff * improvementCost;
+    setImprovementCount(newCount);
+    if (cost < 0) {
+        return "payment Bank " + getOwner() + " " + to_string(cost / -2);
+    }
+    return "payment " + getOwner() + " Bank " + to_string(cost);
+}
