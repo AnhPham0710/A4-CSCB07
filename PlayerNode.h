@@ -14,6 +14,6 @@ public:
     PlayerNode *getNext();
     void setNext(PlayerNode *other);
 
-}
+};
 
 #endif

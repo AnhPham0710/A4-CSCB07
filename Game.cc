@@ -1,0 +1,54 @@
+#include "Game.h"
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+Game::Game(PlayerNode *currentPlayer, Player bank, Tile *tiles, bool diceRolled, int totalActiveCups, bool gameOver): currentPlayer{currentPlayer}, bank{bank}, tiles{tiles}, diceRolled{false}, totalActiveCups{totalActiveCups}, gameOver{false} {}
+
+Game::~Game(){}
+
+void Game::bankruptcy(Player *player) {
+    if (currentPlayer == nullptr){
+        return;
+    }
+    PlayerNode *p = currentPlayer;
+    PlayerNode *tr = currentPlayer -> getNext();
+    if (&(p->getPlayer()) == player){ //compare the adress of current node and target player
+        currentPlayer = tr;
+        delete p;
+    }
+    else {
+        while (tr != nullptr){
+            if (&(tr->getPlayer()) == player){
+                p->setNext(tr ->getNext());
+                delete tr;
+                break;
+            }
+            p = tr;
+            tr = tr->getNext();
+        }
+    }
+  
+}
+
+void Game::nextPlayer(){
+    currentPlayer = currentPlayer->getNext();
+}
+
+int Game::getTotalCups(){
+    return this->totalActiveCups;
+}
+void Game::setTotalCups(int newCount) {
+    totalActiveCups = newCount;
+
+}
+
+int Game::rollDice() {
+    srand(time(0));
+    int die1 = rand() % 6; //random number from 0 to 5
+    die1 += 1; //shift by 1
+    int die2 = rand() % 6;
+    die2 += 1;
+    return die1 + die2;
+}
