@@ -44,9 +44,18 @@ int main(int argc, char ** argv) {
             bool turn = true;
             while (turn){
                 cin >> cmd;
-                if (cmd == "roll"){ //roll dice (add a check for doubles and 3 times in a row)
-                    int dice = game.rollDice();
-
+                if (cmd == "roll"){ 
+                    int count = 0;
+                    while (!game.getDiceRolled()){
+                        if (count != 3){
+                            int dice = game.rollDice();
+                            (game.getCurrentPlayer()).moveForward(dice);
+                            ++count;
+                        }
+                        else {
+                            continue; //placeholder for move to jail
+                        }
+                    }
                 }
                 else if (cmd == "next") { //need to add check if dice can still be rolled
                     if (game.getDiceRolled()) {
