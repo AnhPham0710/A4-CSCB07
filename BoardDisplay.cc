@@ -4,13 +4,21 @@
 
 using namespace std;
 
-BoardDisplay::BoardDisplay (int *positions, int *improvements, const char *symbols): positions{positions}, improvements{improvements}, symbols{symbols} {}
+BoardDisplay::BoardDisplay (Game *game, int *positions, int *improvements, const char *symbols): subject{game}, positions{positions}, improvements{improvements}, symbols{symbols} {
+    
+}
 
-BoardDisplay::~BoardDisplay(){}
+BoardDisplay::~BoardDisplay(){
+    subject->detach(this)
+}
 
 
-void BoardDisplay::notify(){}
+void BoardDisplay::notify(){
+
+}
 
 
-void BoardDisplay::draw(){}
+void BoardDisplay::draw(){
+
+}
 

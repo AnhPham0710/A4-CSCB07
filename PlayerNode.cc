@@ -4,7 +4,9 @@
 #include "PlayerNode.h"
 
 PlayerNode::PlayerNode(Player *p, PlayerNode *next) : player{p}, next{next} {}
-PlayerNode::~PlayerNode();
+PlayerNode::~PlayerNode() {
+    delete next;
+}
 
 Player &getPlayer() {
     return this -> *player;

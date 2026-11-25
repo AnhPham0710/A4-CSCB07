@@ -9,11 +9,11 @@ class Game: public Subject {
     PlayerNode *currentPlayer;
     Player bank;
     Tile *tiles;
-    bool diceRolled;
     int totalActiveCups;
+    bool diceRolled;
     bool gameOver;
     public:
-        Game(PlayerNode *currentPlayer, Player bank, Tile *tiles, bool diceRolled, int totalActiceCups, bool gameOver);
+        Game(PlayerNode *currentPlayer, Player bank, Tile *tiles, int totalActiceCups, bool diceRolled, bool gameOver);
         ~Game();
         
         void bankruptcy(Player *player);
@@ -21,6 +21,9 @@ class Game: public Subject {
         int getTotalCups();
         void setTotalCups(int newCount);
         int rollDice();
+        Player getCurrentPlayer();
+        bool getGameOver();
+        bool getDiceRolled();
 };
 
 

@@ -6,11 +6,12 @@
 
 
 class BoardDisplay: public Observer {
+    Game *subject;
     int *positions;
     int *improvements;
     const char *symbols;
     public:
-        BoardDisplay (int *positions, int *improvements, const char *symbols);
+        BoardDisplay (Game *game, int *positions, int *improvements, const char *symbols);
         ~BoardDisplay();
         void notify() override;
         void draw();
