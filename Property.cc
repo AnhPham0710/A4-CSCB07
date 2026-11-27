@@ -14,6 +14,8 @@ Property::Property(int position, string name,
                   , price{price}
                   , improvementCount{improvementCount} {}
 
+Property::~Property() {}
+
 string Property::assignOwner(string player) {
     if (player == owner) throw new invalid_argument("cannot transfer property to self");
     if (improvementCount > 0) throw new logic_error("cannot transfer property with improvements");

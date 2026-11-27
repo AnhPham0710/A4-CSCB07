@@ -2,9 +2,10 @@
 #define PROPERTY_H
 
 #include "Tile.h"
+#include "Subject.h"
 using namespace std;
 
-class Property: public Tile {
+class Property: public Tile, public Subject {
     string owner;
     const int price;
     int improvementCount; // if -1, then this was mortgaged
@@ -17,6 +18,7 @@ public:
     Property(int position, string name,
              int price, string owner = "Bank",
              int improvementCount = 0);
+    ~Property();
     // assumes transaction has been made, returns mortgaged if mortgaged,
     // or throws a logic_error if there are improvements present
     string assignOwner(string player);
