@@ -1,75 +1,65 @@
 #include <iostream>
+#include <stdexcept>
 #include <string>
+#include <algorithm>
 
 #include "Player.h"
 
 using namespace std;
 
-Player::Player( const string & playerName, const char character, int timsCups, int money, PropertyNode *ownedProperties, bool timsWaiting, int waitCount, int worth, int position ) : playerName{playerName}, character{character}, timsCups{0}, money{0}, ownedProperties{nullptr}, timsWaiting{false}, waitCount{0}, worth{0}, position{0} {}
-Player::~Player() {
-    // delete assigned propeties
-    PropertyNode *cur = this -> ownedProperties;
-    while (cur != nullptr) {
-        PropertyNode *tmp = cur -> next;
-        delete cur;
-        cur = tmp;
-    }
+Player::Player( const string & playerName,
+                const char character,
+                int timsCups,
+                int money,
+                vector<Property*> &ownedProperties,
+                bool timsWaiting,
+                int waitCount,
+                int worth,
+                int position )
+              : playerName{playerName},
+                character{character},
+                timsCups{timsCups},
+                money{money},
+                ownedProperties{ownedProperties},
+                timsWaiting{timsWaiting},
+                waitCount{waitCount},
+                worth{worth},
+                position{position} {}
+
+string Player::getName() const {
+    return playerName;
 }
 
-string Player::getName() {
-    return this -> playerName;
+int Player::getMoney() const {
+    return money;
 }
 
-int Player::getMoney() {
-    return this -> money;
-}
-
-PropertyNode* Player::getPropertyNode() {
-    return this -> ownedProperties;
+const vector<Property*> &Player::getProperties() const {
+    return ownedProperties;
 }
 
 void Player::changeMoney(int money) {
-    this -> money += money;
+    this->money += money;
 }
 void Player::giveMoney(int money, Player *receiver) {
-    this -> changeMoney(-money);
-    receiver -> changeMoney(money);
+    changeMoney(-money);
+    receiver->changeMoney(money);
 }
 
-void Player::receiveProperty(Tile *property) {
-    PropertyNode *cur = this -> ownedProperties;
-    // case 1 no property
-    if (cur == nullptr) {
-        cur = new PropertyNode{property, nullptr};
-        return;
-    }
-    // case 2 pre-existing properties
-    while(cur -> next != nullptr) {
-        cur = cur -> next;
-    }
-    cur -> next = new PropertyNode{property, nullptr};
+void Player::receiveProperty(Property *property) {
+    ownedProperties.push_back(property);
 }
 
-void Player::loseProperty(Tile *property) {
-    PropertyNode *cur = this -> ownedProperties;
-    if (cur -> prop == property) {
-        this -> ownedProperties = cur -> next;
-        delete cur;
-        return;
-    }
-    while (cur -> next != nullptr) {
-        if (cur -> next -> prop == property) {
-            PropertyNode *tmp = cur -> next -> next;
-            delete cur -> next;
-            cur -> next = tmp;
-            return;
-        }
-    }
+void Player::loseProperty(Property *property) {
+    auto location = find(ownedProperties.begin(), ownedProperties.end(), property);
+    if (location == ownedProperties.end()) throw new invalid_argument("Cannot lose a property that player does not own");
+    ownedProperties.erase(location);
 }
 
-void Player::giveProperty(Tile *property, Player *receiver) {
-    receiver -> getProperty(property);
-    this -> loseProperty(property);
+void Player::giveProperty(Property *property, Player *receiver) {
+    loseProperty(property);
+    // receiver won't receive something invalid if the above throws
+    receiver->receiveProperty(property);
 }
 
 bool numCheck(const string & s) {
@@ -82,49 +72,47 @@ bool numCheck(const string & s) {
     return check;
 }
 
-Property* findProperty(PropertyNode *head, const string & s) {
-    PropertyNode *cur = head;
-    while (cur != nullptr) {
-        if (cur.prop.name == s) {
-            return cur.prop;
-        }
+Property* Player::findProperty(const string &s) {
+    for (auto p : ownedProperties) {
+        if (p->getName() == s) return p;
     }
     return nullptr;
 }
 
-void Player::trade(Player *receiver, const string &give, const string &receive) {
-    // check if they given inputs are numbers
+void Player::trade(Player *other, const string &give, const string &receive) {
+    // check if the given inputs are numbers
     bool giveCheck = numCheck(give);
     bool receiveCheck = numCheck(receive);
-    // automatically reject if both are numbers
+    // automatically reject if both are numbers (cannot trade money with money)
     if (giveCheck && receiveCheck) {
         return;
     }
     else if (giveCheck) {
-        // check if the receiver has the property
-        Property *tile = findProperty(receiver -> ownedProperties, receive);
-        if (tile != nullptr) {
-            this -> giveMoney(stoi(give), receiver)
-            receiver -> loseProperty(tile);
-            this -> receiveProperty(tile);
+        // check if the other player has the property
+        try {
+            other->giveProperty(findProperty(receive), this);
+            giveMoney(stoi(give), other);
+        } catch (invalid_argument &e) {
+            // other did not have property
+            return;
         }
     }
     else if (receiveCheck) {
-         Property *tile = findProperty(this -> ownedProperties, receive);
-         if (tile != nullptr) {
-            receiver -> giveMoney(stoi(receive), this);
-            this -> loseProperty(tile);
-            receiver -> receiveProperty(tile);
-         }
+        // check if this player has the property
+        try {
+            giveProperty(findProperty(give), other);
+            other->giveMoney(stoi(receive), this);
+        } catch (invalid_argument &e) {
+            // this did not have property
+            return;
+        }
     }
     else {
-        Property *recTile = findProperty(receiver -> ownedProperties, receive);
-        Property *giveTile = findProperty(this -> ownedProperties, give);
+        Property *recTile = findProperty(receive);
+        Property *giveTile = findProperty(give);
         if (recTile != nullptr && giveTile != nullptr) {
-            this -> loseProperty(giveTile);
-            this -> receiveProperty(recTile);
-            receiver -> loseProperty(recTile);
-            receiver -> receiveProperty(giveTile);
+            giveProperty(giveTile, other);
+            other->giveProperty(recTile, this);
         }
     }
 }
@@ -137,8 +125,8 @@ void Player::moveForward(const int distance) {
     this -> position = (this -> position + distance) % 40;
 }
 bool Player::useCup() {
-    if (this -> timsCups > 0) {
-        --this -> timsCups;
+    if (this->timsCups > 0) {
+        --this->timsCups;
         return true;
     }
     return false;
@@ -155,10 +143,9 @@ void Player::updateTimsStatus(bool waiting) {
 // “playerName, money: <amount>, properties: <property 1>, <property 2>, … ”
 ostream & operator<<(ostream & out, const Player &p) {
     out << p.getName() << ", money: " << p.getMoney() << ", properties: ";
-    PropertyNode *cur = p.getPropertyNode();
-    while (cur != nullptr) {
-        out << cur.prop.name << ", ";
+    for (auto prop : p.getProperties()) {
+        out << prop->getName() << ", ";
     }
-    out << ennd;
+    out << endl;
     return out;
 }

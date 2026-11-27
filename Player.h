@@ -2,29 +2,44 @@
 #define PLAYER_H
 #include <string>
 #include <iostream>
+#include <vector>
+
+#include "Property.h"
 
 class Player {
     const std::string playerName;
     const char character;
     int timsCups;
     int money;
-    PropertyNode *ownedProperties;
+    vector<Property*> ownedProperties;
     bool timsWaiting;
     int waitCount;
     int worth;
     int position;
-public:
-    Player( const std::string & playerName, const char character, int timsCups, int money, PropertyNode *ownedProperties, bool timsWaiting, int waitCount, int worth, int position );
-    virtual ~Player();
 
-    std::string getName();
-    int getMoney();
-    PropertyNode* getProperty();
+    Property* findProperty(const string &s);
+public:
+    Player( const std::string & playerName,
+            const char character,
+            int timsCups,
+            int money,
+            vector<Property*> &ownedProperties,
+            bool timsWaiting = false,
+            int waitCount = 0,
+            int worth = 0,
+            int position = 0);
+
+    std::string getName() const;
+    int getMoney() const;
+    const vector<Property*> &getProperties() const;
     void changeMoney(int money);
     void giveMoney(int money, Player *receiver);
-    void receiveProperty(Tile *property);
-    void loseProperty(Tile *property, Player *receiver);
-    void giveProperty(Tile *property, Player *receiver);
+    void receiveProperty(Property *property);
+    // can throw if property is not owned
+    void loseProperty(Property *property);
+    // can throw if property is not owned
+    void giveProperty(Property *property, Player *receiver);
+    // assumes both player have already agreed on trade, now checking if trade is valid
     void trade(Player *receiver, const std::string &give, const std::string &receive);
     int getState();
     void moveForward(int distance);
