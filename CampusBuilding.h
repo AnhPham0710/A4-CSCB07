@@ -22,6 +22,7 @@ public:
     string landed(string player) override;
     // assumes payment has not been completed yet,
     // returns a payment command
+    // be sure to use try{} on this, it throw exceptions
     string updateImprovementCount(int newCount);
     int getState();
 };
