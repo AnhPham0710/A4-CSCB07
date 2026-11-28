@@ -22,23 +22,18 @@ void BoardDisplay::notify(){
     for (int i = 0; i < 8; ++i) {
         positions[i] = -1;
     }
-    // assume there are more than 1 players currently, as any less means the game is over
-    PlayerNode *start = subject -> getStatePlayers();
-    PropertyNode *curProperty = subject -> getStateProperties();
-    positions[start -> getIndex()] = start -> getPosition();
-
-    // updating position of players at their respective index
-    PlayerNode *curPlayer = start -> next;
-    while (curPlayer != start) {
-        positions[curPlayer -> getIndex()] = curPlayer -> getPosition();
-        curPlayer = curPlayer -> next;
+    // iterate though cyclicList to update position of remaining players
+    const CyclicList<Player> &players = subject->getStatePlayers();
+    CyclicList<Player>::Iterator it = players.begin();
+    for (int i = 0; i < players.size(); ++i) {
+        Player &p = *it;
+        positions[p.getIndex()] = p.getPosition();
+        ++it;
     }
 
-    // updating improvements of properties
-    while (curProperty != nullptr) {
-        int curPosition = curProperty -> getProperty() -> getPosition();
-        improvements[curPosition] = curProperty -> getProperty() -> getImprovementCount();
-        curProperty = curProperty -> next;
+    const vector<unique_ptr<Tile>> &tiles = subject->getStateTiles();
+    for (size_t pos = 0; pos < tiles.size(); ++pos) {
+        improvements[pos] = tiles[pos]->getImprovementCount();
     }
 }
 
