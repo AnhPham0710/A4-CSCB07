@@ -1,4 +1,5 @@
 #include "CyclicList.h"
+#include <stdexcept>
 
 template<typename T>
 CyclicList<T>::Node::Node(unique_ptr<T> elem)
@@ -7,9 +8,17 @@ CyclicList<T>::Node::Node(unique_ptr<T> elem)
 template<typename T>
 CyclicList<T>::CyclicList(unique_ptr<T> elem)
     : current{make_shared<Node>(std::move(elem))}
+    , length{1}
 {
     current->next = current;
     current->prev = current;
+}
+
+// this should theoretically break the chain and free everything
+template<typename T>
+CyclicList<T>::~CyclicList() {
+    current->next = nullptr;
+    current = nullptr;
 }
 
 template<typename T>
@@ -22,19 +31,67 @@ void CyclicList<T>::add(unique_ptr<T> elem) {
     current->next = temp;
     temp->prev = current;
     current = current->next;
+    ++length;
 }
 
 template<typename T>
 void CyclicList<T>::deleteCurrent() {
+    if (length == 1) throw new runtime_error("Cannot delete last element of a CyclicList.");
     // temporarily store previous and next node for readability
     auto p = current->prev;
     auto n = current->next;
     p->next = n;
     n->prev = p;
     current = n;
+    --length;
 }
 
 template<typename T>
-T &CyclicList<T>::getCurrent() {
+T &CyclicList<T>::getCurrent() const {
     return *current->elem;
+}
+
+template<typename T>
+void CyclicList<T>::advance() {
+    current = current->next;
+}
+
+template<typename T>
+void CyclicList<T>::retreat() {
+    current = current->prev;
+}
+
+template<typename T>
+int CyclicList<T>::size() {
+    return length;
+}
+
+template<typename T>
+CyclicList<T>::Iterator::Iterator(Node *n)
+    : n{n} {}
+
+template<typename T>
+T &CyclicList<T>::Iterator::operator*() const {
+    return *n->elem;
+}
+
+template<typename T>
+CyclicList<T>::Iterator &CyclicList<T>::Iterator::operator++() {
+    n = n->next;
+    return *this;
+}
+
+template<typename T>
+bool CyclicList<T>::Iterator::operator==(const Iterator &other) const {
+    return n == other.n;
+}
+
+template<typename T>
+bool CyclicList<T>::Iterator::operator!=(const Iterator &other) const {
+    return n != other.n;
+}
+
+template<typename T>
+CyclicList<T>::Iterator CyclicList<T>::begin() const {
+    return Iterator(current.get());
 }
