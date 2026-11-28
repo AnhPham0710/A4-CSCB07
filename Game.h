@@ -12,20 +12,29 @@ class Game: public Subject {
     Player bank;
     vector<unique_ptr<Tile>> tiles;
     int totalActiveCups;
-    bool diceRolled;
+    int doubles;
+    bool canEndTurn;
     bool gameOver;
     public:
-        Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiceCups, bool diceRolled, bool gameOver);
+        Game(CyclicList<Player> currentPlayer,
+             Player bank,
+             vector<unique_ptr<Tile>> tiles,
+             int totalActiveCups = 0,
+             int doubles = 0,
+             bool canEndTurn = false,
+             bool gameOver = false);
         ~Game();
-        
+
+        // removes player. Make sure player has finished all transactions first
         void bankruptcy(Player *player);
+        // throws a runtime_error if player did not throw dice yet
         void nextPlayer();
         int getTotalCups();
         void setTotalCups(int newCount);
         int rollDice();
         Player &getCurrentPlayer();
         bool getGameOver();
-        bool getDiceRolled();
+        bool getCanEndTurn();
         const CyclicList<Player> &getStatePlayers();
         const vector<unique_ptr<Tile>> &getStateTiles();
 };
