@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include <vector>
 #include "Tile.h"
 #include "Player.h"
 #include "CyclicList.h"
@@ -9,12 +10,12 @@
 class Game: public Subject {
     CyclicList<Player> currentPlayer;
     Player bank;
-    CyclicList<Tile> tiles;
+    vector<unique_ptr<Tile>> tiles;
     int totalActiveCups;
     bool diceRolled;
     bool gameOver;
     public:
-        Game(CyclicList<Player> currentPlayer, Player bank, CyclicList<Tile> tiles, int totalActiceCups, bool diceRolled, bool gameOver);
+        Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiceCups, bool diceRolled, bool gameOver);
         ~Game();
         
         void bankruptcy(Player *player);
@@ -26,7 +27,7 @@ class Game: public Subject {
         bool getGameOver();
         bool getDiceRolled();
         const CyclicList<Player> &getStatePlayers();
-        const CyclicList<Tile> &getStateTiles();
+        const vector<unique_ptr<Tile>> &getStateTiles();
 };
 
 

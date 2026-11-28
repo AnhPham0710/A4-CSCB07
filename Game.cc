@@ -6,7 +6,7 @@
 
 using namespace std;
 
-Game::Game(CyclicList<Player> currentPlayer, Player bank, CyclicList<Tile> tiles, int totalActiceCups, bool diceRolled, bool gameOver): currentPlayer{move(currentPlayer)}, bank{bank}, tiles{move(tiles)}, totalActiveCups{0}, diceRolled{false}, gameOver{false} {}
+Game::Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiceCups, bool diceRolled, bool gameOver): currentPlayer{move(currentPlayer)}, bank{bank}, tiles{move(tiles)}, totalActiveCups{0}, diceRolled{false}, gameOver{false} {}
 
 Game::~Game() {}
 
@@ -78,6 +78,6 @@ const CyclicList<Player> &Game::getStatePlayers() {
     return currentPlayer;
 }
 
-const CyclicList<Tile> &Game::getStateTiles() {
+const vector<unique_ptr<Tile>> &Game::getStateTiles() {
     return tiles;
 }
