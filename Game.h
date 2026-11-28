@@ -3,7 +3,7 @@
 
 #include "Tile.h"
 #include "Player.h"
-#include "PlayerNode.h"
+#include "PlayerList.h"
 
 class Game: public Subject {
     PlayerNode *currentPlayer;
@@ -24,6 +24,8 @@ class Game: public Subject {
         Player getCurrentPlayer();
         bool getGameOver();
         bool getDiceRolled();
+        PlayerNode getStatePlayers();
+        PropertyNode getStateProperties();
 };
 
 
