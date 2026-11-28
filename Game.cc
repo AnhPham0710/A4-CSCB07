@@ -2,43 +2,39 @@
 #include <cstdlib>
 #include <ctime>
 #include <string>
-#include <fstream>
+#include <utility>
 
 using namespace std;
 
-Game::Game(PlayerNode *currentPlayer, Player bank, Tile *tiles, int totalActiveCups, bool diceRolled, bool gameOver): currentPlayer{currentPlayer}, bank{bank}, tiles{tiles}, totalActiveCups{0}, diceRolled{false}, gameOver{false} {}
+Game::Game(CyclicList<Player> currentPlayer, Player bank, CyclicList<Tile> tiles, int totalActiceCups, bool diceRolled, bool gameOver): currentPlayer{move(currentPlayer)}, bank{bank}, tiles{move(tiles)}, totalActiveCups{0}, diceRolled{false}, gameOver{false} {}
 
-Game::~Game(){
-    delete currentPlayer;
-    delete [] tiles;
-}
+Game::~Game() {}
 
 void Game::bankruptcy(Player *player) {
-    if (currentPlayer == nullptr){
-        return;
+    // this method just removes the player from the list so finish any transaction involving the player before you call this method
+    Player *anchor = &(currentPlayer.getCurrent());
+    // checking if the current player is the bankrupt one
+    if (anchor == player) {
+        currentPlayer.deleteCurrent();
     }
-    PlayerNode *p = currentPlayer;
-    PlayerNode *tr = currentPlayer -> getNext();
-    if (&(p->getPlayer()) == player){ //compare the adress of current node and target player
-        currentPlayer = tr;
-        delete p;
-    }
+    // cycling through rest of the list to get rid of the bankrupt player
     else {
-        while (tr != nullptr){
-            if (&(tr->getPlayer()) == player){
-                p->setNext(tr ->getNext());
-                delete tr;
-                break;
+        currentPlayer.advance();
+        Player *cur = &(currentPlayer.getCurrent());
+        while (cur != anchor) {
+            if (cur == player) {
+                currentPlayer.deleteCurrent();
             }
-            p = tr;
-            tr = tr->getNext();
+            else {
+                currentPlayer.advance();
+            }
+            cur = &(currentPlayer.getCurrent());
         }
     }
-  
 }
 
 void Game::nextPlayer(){
-    currentPlayer = currentPlayer->getNext();
+    currentPlayer.advance();
 }
 
 int Game::getTotalCups(){
@@ -66,8 +62,8 @@ int Game::rollDice() {
 
 
 
-Player Game::getCurrentPlayer(){
-    return currentPlayer->getPlayer();
+Player &Game::getCurrentPlayer(){
+    return currentPlayer.getCurrent();
 }
 
 bool Game::getGameOver(){
@@ -78,10 +74,10 @@ bool Game::getDiceRolled(){
     return diceRolled;
 }
 
-PlayerNode* Game::getStatePlayers() {
-    return this -> currentPlayer;
+const CyclicList<Player> &Game::getStatePlayers() {
+    return currentPlayer;
 }
 
-PropertyNode* Game::getStateProperties() {
-    return this -> tiles;
+const CyclicList<Tile> &Game::getStateTiles() {
+    return tiles;
 }

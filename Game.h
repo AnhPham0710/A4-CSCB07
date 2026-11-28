@@ -3,17 +3,18 @@
 
 #include "Tile.h"
 #include "Player.h"
-#include "PlayerList.h"
+#include "CyclicList.h"
+#include "Subject.h"
 
 class Game: public Subject {
-    PlayerNode *currentPlayer;
+    CyclicList<Player> currentPlayer;
     Player bank;
-    Tile *tiles;
+    CyclicList<Tile> tiles;
     int totalActiveCups;
     bool diceRolled;
     bool gameOver;
     public:
-        Game(PlayerNode *currentPlayer, Player bank, Tile *tiles, int totalActiceCups, bool diceRolled, bool gameOver);
+        Game(CyclicList<Player> currentPlayer, Player bank, CyclicList<Tile> tiles, int totalActiceCups, bool diceRolled, bool gameOver);
         ~Game();
         
         void bankruptcy(Player *player);
@@ -21,11 +22,11 @@ class Game: public Subject {
         int getTotalCups();
         void setTotalCups(int newCount);
         int rollDice();
-        Player getCurrentPlayer();
+        Player &getCurrentPlayer();
         bool getGameOver();
         bool getDiceRolled();
-        PlayerNode getStatePlayers();
-        PropertyNode getStateProperties();
+        const CyclicList<Player> &getStatePlayers();
+        const CyclicList<Tile> &getStateTiles();
 };
 
 
