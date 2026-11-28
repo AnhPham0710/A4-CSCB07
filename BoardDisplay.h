@@ -3,15 +3,16 @@
 
 #include <vector>
 #include <iostream>
+#include <map>
 #include "Game.h"
 
 
 
 class BoardDisplay: public Observer {
-    Game *subject;
-    vector<int> positions;
+    Game *game;
+    map<char, int> playerPositions;
     vector<int> improvements;
-    const vector<char> symbols;
+    vector<char> symbols;
     void positionCalc(int tile, int &row, int &col);
     public:
         BoardDisplay (Game *game, const vector<char> &symbols);
