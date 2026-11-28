@@ -20,6 +20,7 @@ string Property::assignOwner(string player) {
     if (player == owner) throw new invalid_argument("cannot transfer property to self");
     if (improvementCount > 0) throw new logic_error("cannot transfer property with improvements");
     owner = player;
+    notifyObservers();
     if (improvementCount == -1) return "mortgaged " + to_string(price * UNMORTGAGE_TAX);
     return "";
 }
