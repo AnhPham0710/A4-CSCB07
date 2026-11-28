@@ -77,3 +77,11 @@ bool Game::getGameOver(){
 bool Game::getDiceRolled(){
     return diceRolled;
 }
+
+PlayerNode* Game::getStatePlayers() {
+    return this -> currentPlayer;
+}
+
+PropertyNode* Game::getStateProperties() {
+    return this -> tiles;
+}
