@@ -11,7 +11,7 @@ class CampusBuilding: public Property {
     const int improvementCost;
     vector<int> rent;
 public:
-    // make sure the indices represent ownCount. (i.e. multipliers[0] should be 0)
+    // make sure the indices represent ownCount. (i.e. multipliers[0] should be 0) 
     CampusBuilding(int position, int price,
                    string name, int monopolyThreshold,
                    string monopolyBlock,

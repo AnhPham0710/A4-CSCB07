@@ -16,6 +16,12 @@ class Game: public Subject {
     bool canEndTurn;
     bool gameOver;
     public:
+        Game(
+            int totalActiveCups = 0,
+            int doubles = 0,
+            bool canEndTurn = false,
+            bool gameOver = false
+        );
         Game(CyclicList<Player> currentPlayer,
              Player bank,
              vector<unique_ptr<Tile>> tiles,
