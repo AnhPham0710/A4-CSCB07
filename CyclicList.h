@@ -27,6 +27,11 @@ public:
     // must be constructed with at least 1 player
     CyclicList(unique_ptr<T> elem);
     ~CyclicList();
+    // rest of big 5
+    CyclicList(CyclicList &&) = default;
+    CyclicList &operator=(CyclicList &&) = default;
+    CyclicList(const CyclicList &) = delete;
+    CyclicList &operator=(const CyclicList &) = delete;
     // adds a element, making it the new current element
     void add(unique_ptr<T> elem);
     // deletes current element, making the next element current
@@ -83,8 +88,9 @@ CyclicList<T>::CyclicList(unique_ptr<T> elem)
 // this should theoretically break the chain and free everything
 template<typename T>
 CyclicList<T>::~CyclicList() {
-    current->next = nullptr;
-    current = nullptr;
+    if (current) {
+        current->next = nullptr;
+    }
 }
 
 template<typename T>

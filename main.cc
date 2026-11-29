@@ -1,6 +1,7 @@
 
 #include "Game.h"
 #include "util.h"
+#include "BoardDisplay.h"
 
 #include <iostream>
 #include <string>
@@ -43,14 +44,20 @@ int main(int argc, char ** argv) {
 
         //default vector of tiles
         vector<unique_ptr<Tile>> tiles = makeBoard();
+        // moving controller to first player
+        playerList.advance();
 
         game = make_unique<Game>(std::move(playerList), std::move(tiles));
     }
+    BoardDisplay display{game.get(), {}};
     while(!(game->getGameOver())){
         string cmd;
         bool turn = true;
         while (turn){
             Player *currentp = &(game->getCurrentPlayer());
+            // update the board and print
+            game->notifyObservers();
+            display.draw(cout);
             cout << "Please enter valid command '" << currentp -> getName() <<"' : ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
