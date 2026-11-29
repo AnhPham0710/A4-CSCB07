@@ -51,7 +51,7 @@ int main(int argc, char ** argv) {
         bool turn = true;
         while (turn){
             Player *currentp = &(game->getCurrentPlayer());
-            cout << "Please enter valid command: ";
+            cout << "Please enter valid command '" << currentp -> getName() <<"' : ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
                 return 0;
