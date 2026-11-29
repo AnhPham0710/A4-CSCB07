@@ -15,14 +15,14 @@ class Game: public Subject {
     bool diceRolled;
     bool gameOver;
     public:
-        Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiceCups, bool diceRolled, bool gameOver);
+        Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiveCups, bool diceRolled, bool gameOver);
         ~Game();
         
         void bankruptcy(Player *player);
         void nextPlayer();
         int getTotalCups();
         void setTotalCups(int newCount);
-        int rollDice();
+        void rollDice();
         Player &getCurrentPlayer();
         bool getGameOver();
         bool getDiceRolled();
@@ -30,5 +30,5 @@ class Game: public Subject {
         const vector<unique_ptr<Tile>> &getStateTiles();
 };
 
-
+std::istream & operator>>(std::istream& in, Game& game );
 #endif

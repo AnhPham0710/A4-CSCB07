@@ -140,6 +140,16 @@ void Player::updateTimsStatus(bool waiting) {
     }
 }
 
+void Player::mortgage(const string &sproperty){
+    Property *p = findProperty(sproperty);
+    p->mortgage();
+}
+
+void Player::unmortgage(const std::string &sproperty){
+    Property *p = findProperty(sproperty);
+    p->unmortgage();
+}
+
 // “playerName, money: <amount>, properties: <property 1>, <property 2>, … ”
 ostream & operator<<(ostream & out, const Player &p) {
     out << p.getName() << ", money: " << p.getMoney() << ", properties: ";

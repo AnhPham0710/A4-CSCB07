@@ -5,14 +5,23 @@
 
 #include <iostream>
 #include <string>
+#include <fstream>
+#include <memory>
 
 
 using namespace std;
 
 int main(int argc, char ** argv) {
     if (argc == 3 && argv[1] == "-load"){
-        string filename = argv[2];
-        //initialize game from file
+        string line, filename, infile;
+        filename = argv[2];
+        cin >> filename;
+        getline(cin, line ); // throw away rest of line.
+        {
+            ifstream infile{ filename };
+                infile >> game;
+        }
+        
     }
     else {
         int numPlayers;
@@ -22,71 +31,105 @@ int main(int argc, char ** argv) {
             cin.ignore();
             cout << "Please enter a valid number of players: ";
         }
+        CyclicList<Player> playerList {nullptr}; // have to fix
         for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
-            PlayerNode *current = nullptr;
-            string PlayerName;
+            string playerName;
             char character;
             cout << "Enter your player name: ";
-            cin >> PlayerName;
+            cin >> playerName;
             cout << "Choose your character: ";
             cin >> character;
-            //part below needs fixing: creating a circle linked list of current players
-            Player p{PlayerName, character, 0, 1500}; //starting money set to 1500 (i think this should be in ctor of player?)
-            PlayerNode pnode{p , null};
-            current = &pnode;
+            unique_ptr<Player> p { new Player {playerName, character, 0, 1500, {}} }; 
+            playerList.add(move(p));
         }
-        Tiles *tiles = new Tiles [40];
-        //initialize tile array
-        Game game {PlayerList, bank, tiles};
-
-        while(!(game.getGameOver())){
-            string cmd;
-            bool turn = true;
-            while (turn){
-                cin >> cmd;
-                if (cmd == "roll"){ 
-                    int count = 0;
-                    while (!game.getDiceRolled()){
-                        if (count != 3){
-                            int dice = game.rollDice();
-                            (game.getCurrentPlayer()).moveForward(dice);
-                            ++count;
-                        }
-                        else {
-                            continue; //placeholder for move to jail
-                        }
-                    }
-                }
-                else if (cmd == "next") { //need to add check if dice can still be rolled
-                    if (game.getDiceRolled()) {
-                        game.nextPlayer();
-                        break;
+        continue; //placeholder for initialize tile 
+        Player bank; 
+        Game game{playerList, bank, tiles};
+    }
+    while(!(game.getGameOver())){
+        string cmd;
+        bool turn = true;
+        while (turn){
+            Player *currentp = &(game.getCurrentPlayer());
+            cin >> cmd;
+            if (cin.fail() || cmd == "quit" ) break; // Game ends when EOF or command quit
+            else if (cmd == "roll" ){ 
+                int count = 0;
+                if (game.getDiceRolled() == false){ // need to fix
+                    if (count < 3){  //if doubles is rolled 3 times, move to jail
+                        game.rollDice();
+                        ++count;
                     }
                     else {
-                        cout << "Please roll the dice before using the 'next' command"<< endl;
+                        continue; //placeholder for move to jail
                     }
                 }
-
-                else if (cmd == "trade") {
-                }
-                
-                else if (cmd == "improve"){}
-                else if (cmd == "mortgage"){}
-                else if (cmd == "bankrupt"){
-                    game.bankruptcy(&(game.getCurrentPlayer()));
+            }
+            else if (cmd == "next") { //current player declearing the end of their turn
+                if (game.getDiceRolled()) {
                     game.nextPlayer();
                     break;
                 }
-                else if (cmd == "asset"){
-                    cout << game.getCurrentPlayer()<< endl;
-                }
-                else if (cmd == "all"){}
-                else if (cmd == "save"){}
                 else {
-                    cout << "Invalid command! Please try again."<< endl;
+                    cout << "Please roll the dice before using the 'next' command"<< endl;
                 }
             }
-        }
-    }
 
+            else if (cmd == "trade") { //current player initiates a trade
+                string receiver;
+                string give;
+                string receive;
+                cin >> receiver;
+                cin >> give;
+                cin >> receive;
+                Player *receiverp = &(game.findPlayer(receiver));
+                if (receiverp == nullptr){
+                    cout << "The player you are trying to trade with does not exist." << endl;
+                }
+                else {
+                    currentp->trade(receiverp, give, receive);
+                    cout << "You have successfully traded with " << receiver << endl;
+                }
+
+            }
+            
+            else if (cmd == "improve"){ 
+                string property;
+                string choice;
+                cin >> property;
+                cin >> choice;
+            }
+            else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
+                string sproperty;
+                cin >> sproperty;
+                currentp->mortgage(sproperty);
+            }
+            else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
+                string sproperty;
+                cin >> sproperty;
+                currentp->unmortgage(sproperty);
+            }
+            else if (cmd == "bankrupt"){ //current player decleares bankruptcy
+                game.bankruptcy(currentp);
+                game.nextPlayer();
+                break; 
+            }
+            else if (cmd == "asset"){ //curent player displays their assets
+                cout << *currentp << endl;
+            }
+            else if (cmd == "all"){ //displays the assets of every player
+                cout << *currentp << endl;
+            }
+            else if (cmd == "save"){ //saves current game into a text file
+                string filename;
+                cin >> filename;
+                game.save(filename); //will add
+            }
+            else { // invalid command
+                cout << "Invalid command! Please try again."<< endl;
+            }
+        }
+        continue; //placeholder for playercount check for end condition
+    }
 }
+

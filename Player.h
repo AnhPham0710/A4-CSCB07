@@ -45,7 +45,8 @@ public:
     void moveForward(int distance);
     bool useCup();
     void updateTimsStatus(bool waiting);
-
+    void mortgage(const string &sproperty);
+    void unmortgage(const string &sproperty);
 };
 
 // “playerName, money: <amount>, properties: <property 1>, <property 2>, … ”
