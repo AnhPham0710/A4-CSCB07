@@ -14,8 +14,10 @@ BoardDisplay::BoardDisplay(
     , symbols{symbols}
 {
     game->attach(this);
+    // drawing the Board at base state
     DrawEmptyBoard(baseBoard);
-    EnterTiles(baseBoard); 
+    EnterTiles(baseBoard);
+    logoDraw(baseBoard);
 }
 
 BoardDisplay::~BoardDisplay() {
@@ -190,6 +192,34 @@ void BoardDisplay::EnterTiles(vector<string> &Board1) {
     }
 }
 
+// helper function to draw logo in the middle of the board
+void BoardDisplay::logoDraw(vector<string> &Board1, const vector<string> &logo) {
+    // check if the logo is of valid size
+    int maxLength = -1;
+    int logoHeight = static_cast<int>(logo.size());
+    for (auto line : logo) {
+        if (maxLength < static_cast<int>(line.size())) {
+            maxLength = static_cast<int>(line.size());
+        }
+    }
+    if ((maxLength < ((tileWidth * (horizontalTiles - 2)) - 2)) && (logoHeight < ((tileHeight * (verticalTiles - 2)) - 2))) {
+        // the logo will be always center-aligned
+        int row = ((tileHeight * verticalTiles) + 1 - logoHeight) / 2;
+        int logoVertBound = row + logoHeight;
+        int lineIndex = 0;
+        for (; row < logoVertBound; ++row) {
+            int lineLength = static_cast<int>(logo[lineIndex].size());
+            int col = ((tileWidth * horizontalTiles) + 1 - lineLength) / 2;
+            int logoHorBound = col + lineLength;
+            int stringIndex = 0;
+            for (; col < logoHorBound; ++col) {
+                Board1[row][col] = logo[lineIndex][stringIndex];
+                ++stringIndex;
+            }
+            ++lineIndex;
+        }
+    }
+}
 
 
 // helper function to calculate where the index of the newBoard should be for each tile

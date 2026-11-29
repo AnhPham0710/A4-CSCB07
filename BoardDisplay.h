@@ -17,6 +17,7 @@ class BoardDisplay: public Observer {
     void positionCalc(int tile, int &row, int &col);
     void DrawEmptyBoard(std::vector<std::string> &baseBoard);
     void EnterTiles(std::vector<std::string> &baseBoard);
+    void logoDraw(std::vector<std::string> &Board1, const std::vector<std::string> &logo);
     public:
         BoardDisplay (Game *game, const vector<char> &symbols);
         ~BoardDisplay();
