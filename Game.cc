@@ -100,6 +100,8 @@ void Game::rollDice() {
     }
 
     // execute tile.landed(), maybe even get message
+    tiles[newPos]->landed(getCurrentPlayer().getName());
+    
 }
 
 
