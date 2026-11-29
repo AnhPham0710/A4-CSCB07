@@ -23,6 +23,7 @@ public:
             const char character,
             int timsCups,
             int money,
+            vector<Property*> ownedProperties = {},
             int worth = 0,
             int position = 0,
             bool timsWaiting = false,
