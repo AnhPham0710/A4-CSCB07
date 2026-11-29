@@ -169,7 +169,7 @@ int main(int argc, char ** argv) {
         unique_ptr<Tile> mp {new CampusBuilding{39, 400, "MP", 2, "Flagship", 200, mprent}};
         tiles[39] = move(mp);
 
-        Game game{playerList, tiles};
+        Game game{move(playerList), move(tiles)};
     }
     while(!(game.getGameOver())){
         string cmd;
