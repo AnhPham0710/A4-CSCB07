@@ -5,7 +5,7 @@
 ArtsAdmin::ArtsAdmin(int position,
                              vector<int> &money,
                              vector<double> &probabilities)
-                            : Tile{position, "Student Centre"}
+                            : Tile{position, "Arts & Admin"}
                             , money{money}
                             , probabilities{probabilities}
 {
