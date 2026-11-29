@@ -89,7 +89,17 @@ void Game::rollDice() {
         ++doubles;
     }
     else canEndTurn = true;
+
+    int prevPos = getCurrentPlayer().getState();
     getCurrentPlayer().moveForward(die1 + die2);
+    int newPos = getCurrentPlayer().getState();
+    if (newPos < prevPos) { // crossed OSAP (0).
+        // we assume osap is always 0
+        Osap* osaptile = static_cast<Osap*>(tiles[0].get());
+        getCurrentPlayer().changeMoney(osaptile->getGrant());
+    }
+
+    // execute tile.landed(), maybe even get message
 }
 
 
@@ -136,6 +146,7 @@ const vector<unique_ptr<Tile>> &Game::getStateTiles() {
 
 // note: we are currently hardcoding the positions, but we can worry about fixing that later
 // specific game values are also hardcoded
+// however, should we change this, OSAP should always be 0
 istream & operator>>(istream& in, Game& game ) { //still have to add checks for invalid file
     int numPlayers = 0;
     int totalActiveCups = 0;
