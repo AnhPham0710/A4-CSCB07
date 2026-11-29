@@ -11,18 +11,14 @@
 using namespace std;
 
 int main(int argc, char ** argv) {
-    Game game;
+    // Game takes CyclicList with unique_ptr, so make Game unique_ptr as well
+    unique_ptr<Game> game;
     if (argc == 3){
         string load = argv[1];
         if (load == "-load"){
-            string line, filename, infile;
-            filename = argv[2];
-            cin >> filename;
-            getline(cin, line ); // throw away rest of line.
-            {
-                ifstream infile{ filename };
-                    infile >> game;
-            }
+            game = make_unique<Game>();
+            ifstream infile{ argv[2] };
+            infile >> *game;
         }
     }
     else {
@@ -48,20 +44,21 @@ int main(int argc, char ** argv) {
         //default vector of tiles
         vector<unique_ptr<Tile>> tiles = makeBoard();
 
-        Game game{std::move(playerList), std::move(tiles)};
+        game = make_unique<Game>(std::move(playerList), std::move(tiles));
     }
-    while(!(game.getGameOver())){
+    while(!(game->getGameOver())){
         string cmd;
         bool turn = true;
         while (turn){
-            Player *currentp = &(game.getCurrentPlayer());
+            Player *currentp = &(game->getCurrentPlayer());
+            cout << "Please enter valid command: ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) break; // Game ends when EOF or command quit
             else if (cmd == "roll" ){
                 int count = 0;
-                if (game.getCanEndTurn() == false){ // need to fix
+                if (game->getCanEndTurn() == false){ // need to fix
                     if (count < 3){  //if doubles is rolled 3 times, move to jail
-                        game.rollDice();
+                        game->rollDice();
                         ++count;
                     }
                     else {
@@ -70,8 +67,8 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "next") { //current player declearing the end of their turn
-                if (game.getCanEndTurn()) {
-                    game.nextPlayer();
+                if (game->getCanEndTurn()) {
+                    game->nextPlayer();
                     break;
                 }
                 else {
@@ -86,7 +83,7 @@ int main(int argc, char ** argv) {
                 cin >> receiver;
                 cin >> give;
                 cin >> receive;
-                Player *receiverp = game.findPlayer(receiver);
+                Player *receiverp = game->findPlayer(receiver);
                 if (receiverp == nullptr){
                     cout << "The player you are trying to trade with does not exist." << endl;
                 }
@@ -114,8 +111,8 @@ int main(int argc, char ** argv) {
                 currentp->unmortgage(sproperty);
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
-                game.bankruptcy(currentp);
-                game.nextPlayer();
+                game->bankruptcy(currentp);
+                game->nextPlayer();
                 break;
             }
             else if (cmd == "asset"){ //curent player displays their assets
@@ -127,7 +124,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
                 cin >> filename;
-                //game.save(filename); will add
+                //game->save(filename); will add
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;
@@ -135,6 +132,6 @@ int main(int argc, char ** argv) {
         }
     }
     // game has ended
-    cout << game.getCurrentPlayer() << " wins!" << endl;
+    cout << game->getCurrentPlayer() << " wins!" << endl;
 }
 
