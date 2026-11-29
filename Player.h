@@ -32,6 +32,10 @@ public:
     std::string getName() const;
     char getChar() const;
     int getMoney() const;
+    int getPosition() const ;
+    int getTimsCup() const ;
+    bool getTimswaiting() const ;
+    int getWaitcount() const ;
     const vector<Property*> &getProperties() const;
     void changeMoney(int money);
     void giveMoney(int money, Player *receiver);

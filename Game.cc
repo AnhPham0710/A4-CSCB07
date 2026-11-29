@@ -131,14 +131,46 @@ Player* Game::findPlayer(const string &s) {
     return target;
 }
 
-void Game::save(const string filename) {
+void Game::save(const string &filename) {
     ofstream myFile(filename);
     int numPlayers = playerlist.size();
     string snumPlayers = to_string(numPlayers);
-    myFile << numPlayers << endl;
+    myFile << snumPlayers << endl;
     for (int i = 0; i < numPlayers; ++i){
         string name, stimsCups, smoney, sposition;
+        char character;
+        Player *currentp = &(getCurrentPlayer());
         name = getCurrentPlayer().getName();
+        character = getCurrentPlayer().getChar();
+        stimsCups = to_string(currentp->getTimsCup());
+        smoney = to_string(currentp->getMoney());
+        sposition = to_string(currentp->getPosition());
+        myFile << name << " " << character << " " << stimsCups << " " << smoney << " " << sposition;
+        if (currentp->getPosition() == 10) {
+            if(currentp->getTimswaiting() == false){
+                myFile << " " << '0' << endl;
+            }
+            else {
+                string timsline = to_string(currentp->getWaitcount());
+                myFile << " " << '1' << " " << timsline << endl;  
+            }
+        }
+        else {
+            myFile << endl;
+        }
+        playerlist.advance();
+    }
+
+    for (int j = 0; j < tiles.size(); ++j){
+        Property *p = dynamic_cast<Property*>(tiles[j].get());
+        if(p != nullptr){
+            string tname, owner, improvements;
+            tname = p->getName();
+            owner = p->getOwner();
+            improvements = to_string(p->getImprovementCount());
+            myFile << tname << " " << owner << " " << improvements << endl;
+        }
+        
     }
 
 }

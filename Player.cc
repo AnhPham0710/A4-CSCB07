@@ -38,6 +38,22 @@ int Player::getMoney() const {
     return money;
 }
 
+int Player::getPosition() const {
+   return position;
+}
+
+int Player::getTimsCup() const {
+   return timsCups;
+}
+
+bool Player::getTimswaiting() const {
+    return timsWaiting;
+}
+
+int Player::getWaitcount() const {
+    return waitCount;
+}
+
 const vector<Property*> &Player::getProperties() const {
     return ownedProperties;
 }
