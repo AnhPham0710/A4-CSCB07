@@ -34,7 +34,7 @@ public:
     void advance();
     // moves to the previous element in the cycle
     void retreat();
-    int size();
+    int size() const;
 
     class Iterator {
         Node *n;

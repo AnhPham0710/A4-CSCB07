@@ -62,7 +62,7 @@ void CyclicList<T>::retreat() {
 }
 
 template<typename T>
-int CyclicList<T>::size() {
+int CyclicList<T>::size() const {
     return length;
 }
 

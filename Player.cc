@@ -30,6 +30,10 @@ string Player::getName() const {
     return playerName;
 }
 
+char Player::getChar() const {
+    return character;
+}
+
 int Player::getMoney() const {
     return money;
 }

@@ -1,39 +1,46 @@
-#include <vector>
-#include <iostream>
 #include <string>
 #include "BoardDisplay.h"
-#include "Observer.h"
-#include "Game.h"
+#include "CampusBuilding.h"
 
 using namespace std;
 
-BoardDisplay::BoardDisplay (Game *game, const vector<char> &symbols): subject{game}, positions{vector<int>(8, -1)}, improvements{vector<int>(40, 0)}, symbols{symbols} {
-    
+BoardDisplay::BoardDisplay(
+        Game *game,
+        const vector<char> &symbols
+    )
+    : game{game}
+    , playerPositions{}
+    , improvements{vector<int>(40, 0)}
+    , symbols{symbols}
+{
+    game->attach(this);
 }
 
 BoardDisplay::~BoardDisplay() {
-    // i don't know why you made the destructor detach while the constructor doesnt attach
-    // i'll assume the game handles it as its the subject
+    game->detach(this);
 }
 
 
 void BoardDisplay::notify(){
     // remove all position to remove bankrupt players
-    for (int i = 0; i < 8; ++i) {
-        positions[i] = -1;
-    }
+    playerPositions.clear();
+
     // iterate though cyclicList to update position of remaining players
-    const CyclicList<Player> &players = subject->getStatePlayers();
-    CyclicList<Player>::Iterator it = players.begin();
-    for (int i = 0; i < players.size(); ++i) {
+    const CyclicList<Player> &players = game->getStatePlayers();
+    auto it = players.begin();
+    for (int i = 0; i < players.size(); ++i, ++it) {
         Player &p = *it;
-        positions[p.getIndex()] = p.getPosition();
-        ++it;
+        playerPositions[p.getChar()] = p.getState();
     }
 
-    const vector<unique_ptr<Tile>> &tiles = subject->getStateTiles();
+    const vector<unique_ptr<Tile>> &tiles = game->getStateTiles();
     for (size_t pos = 0; pos < tiles.size(); ++pos) {
-        improvements[pos] = tiles[pos]->getImprovementCount();
+        CampusBuilding *c = dynamic_cast<CampusBuilding*>(tiles[pos].get());
+        if (c != nullptr) {
+            improvements[pos] = c->getImprovementCount();
+        } else {
+            improvements[pos] = 0;
+        }
     }
 }
 
@@ -138,7 +145,7 @@ void BoardDisplay::positionCalc(int tile, int &row, int &col) {
 
 ostream & BoardDisplay::draw(ostream & out){
     vector<string> newBoard{begin(Board), end(Board)};
-    
+
     // size of positions and symbols must be equal, as they both represent player at the index
 
     // adjust improvements
@@ -153,16 +160,16 @@ ostream & BoardDisplay::draw(ostream & out){
     }
 
     // adjust player positions
-    for (size_t p = 0; p < positions.size(); ++p) {
+    for (auto p : playerPositions) {
         // check if the player is removed
-        if (positions[p] < 0) {
+        if (p.second < 0) {
             continue;
         }
-        positionCalc(positions[p], row, col);
+        positionCalc(p.second, row, col);
         row += 3;
         for (int i = 0; i < tileWidth - 1; ++i) {
             if (newBoard[row][col + i] == ' ') {
-                newBoard[row][col + i] = symbols[p];
+                newBoard[row][col + i] = p.first;
                 break;
             }
         }

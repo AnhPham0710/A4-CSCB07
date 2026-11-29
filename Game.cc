@@ -1,18 +1,27 @@
 #include "Game.h"
-#include <cstdlib>
-#include <ctime>
+#include "util.h"
+#include <stdexcept>
 #include <string>
-#include <utility>
 #include <sstream>
 
-using namespace std;
-
-Game::Game(CyclicList<Player> currentPlayer, Player bank, vector<unique_ptr<Tile>> tiles, int totalActiveCups, bool diceRolled, bool gameOver): currentPlayer{move(currentPlayer)}, bank{bank}, tiles{move(tiles)}, totalActiveCups{0}, diceRolled{false}, gameOver{false} {}
+Game::Game(CyclicList<Player> currentPlayer,
+           Player bank,
+           vector<unique_ptr<Tile>> tiles,
+           int totalActiveCups,
+           int doubles,
+           bool canEndTurn,
+           bool gameOver)
+    : currentPlayer{std::move(currentPlayer)},
+      bank{bank},
+      tiles{std::move(tiles)},
+      totalActiveCups{totalActiveCups},
+      doubles{doubles},
+      canEndTurn{canEndTurn},
+      gameOver{gameOver} {}
 
 Game::~Game() {}
 
 void Game::bankruptcy(Player *player) {
-    // this method just removes the player from the list so finish any transaction involving the player before you call this method
     Player *anchor = &(currentPlayer.getCurrent());
     // checking if the current player is the bankrupt one
     if (anchor == player) {
@@ -35,30 +44,29 @@ void Game::bankruptcy(Player *player) {
 }
 
 void Game::nextPlayer(){
+    if (!canEndTurn) throw runtime_error("Cannot end turn before rolling dice");
     currentPlayer.advance();
+    canEndTurn = false;
+    doubles = 0;
 }
 
 int Game::getTotalCups(){
     return this->totalActiveCups;
 }
+
 void Game::setTotalCups(int newCount) {
     totalActiveCups = newCount;
-
 }
 
 void Game::rollDice() {
-    srand(time(0));
-    int die1 = rand() % 6; //random number from 0 to 5
-    die1 += 1; //shift by 1
-    int die2 = rand() % 6;
-    die2 += 1;
-    if (die1 != die2){
-        diceRolled = true;
+    int die1 = diceRoll();
+    int die2 = diceRoll();
+    if (die1 == die2) {
+        canEndTurn = false;
+        ++doubles;
     }
-    else{
-        diceRolled = false;
-    }
-    (currentPlayer.getCurrent()).moveForward(die1 + die2);
+    else canEndTurn = true;
+    getCurrentPlayer().moveForward(die1 + die2);
 }
 
 
@@ -71,8 +79,8 @@ bool Game::getGameOver(){
     return gameOver;
 }
 
-bool Game::getDiceRolled(){
-    return diceRolled;
+bool Game::getCanEndTurn(){
+    return canEndTurn;
 }
 
 const CyclicList<Player> &Game::getStatePlayers() {
@@ -85,9 +93,9 @@ const vector<unique_ptr<Tile>> &Game::getStateTiles() {
 
 
 
-Player* Player::findPlayer(const string &s) {
-    continue;
-}
+// Player* Player::findPlayer(const string &s) {
+//     continue;
+// }
 
 istream & operator>>(istream& in, Game& game ) { //still have to add checks for invalid file
     int numPlayers = 0;

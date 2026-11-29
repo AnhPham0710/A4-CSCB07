@@ -30,6 +30,7 @@ public:
             int position = 0);
 
     std::string getName() const;
+    char getChar() const;
     int getMoney() const;
     const vector<Property*> &getProperties() const;
     void changeMoney(int money);

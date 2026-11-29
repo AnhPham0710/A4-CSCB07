@@ -1,0 +1,60 @@
+does game end when only 1 player remain
+
+does landing on campus buildings work?
+- pay the bank if building is not owned
+- auction is an option
+- pay other player if building is owned (does price match)
+- do not pay self if building is owned by self
+
+does auction work?
+
+do improvements work?
+- cannot buy improvements when mortgaged
+- cannot buy improvements without a monopoly
+- cannot buy improvements if that would go over 5
+- check cost of buying improvements
+- check cost of setting improvements
+- cannot sell an improvement when improvement is 0
+
+does mortagage work?
+- cannot mortgage when improvements are present
+- *can* mortage when other properties in same block have improvements (specs allows it)
+- gain money/pay money when mortgage/unmortgaging
+- player receiving a mortagaged property must pay a fee
+
+quickly check residence & athletic facility functionality
+
+check behaviour of non-ownable properties
+- does passing osap give 200$?
+- do you get stuck in tims line if just visiting
+- does doubles get you out of a tims line
+- does paying get you out of a tims line
+- does reaching 3 turns force you to pay
+- does go-to-tims get you stuck at tims
+- does go-to-tims give you 200$ when passing through osap? (it shouldn't)
+- does tuition's 10% worth properly
+- test SL and AA somehow...
+
+check tims cup
+- can you obtain them from AA or SL
+- does using it get you out of tims line without paying
+- is there ever more than 4 cups active? (there shouldnt)
+
+check commands & extra arguments
+-load
+-test
+roll
+- does three doubles send you to tims line
+next
+trade
+- autoreject if give/receive is not owned
+- autoreject if give/receive is part of a monopoly with improvements
+improve
+mortgage
+unmortgage
+bankrupt
+assets
+- make sure it's not callable when player is deciding tuition
+all
+- make sure it's not callable when player is deciding tuition
+save
