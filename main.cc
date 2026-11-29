@@ -53,8 +53,7 @@ int main(int argc, char ** argv) {
             cin >> playerName;
             cout << "Choose your character: ";
             cin >> character;
-            vector<Property *> properties;
-            unique_ptr<Player> p { new Player {playerName, character, 0, 1500, properties} };
+            unique_ptr<Player> p { new Player {playerName, character, 0, 1500} };
             playerList.add(move(p));
         }
 
@@ -169,8 +168,8 @@ int main(int argc, char ** argv) {
         vector<int> mprent {50, 200, 600, 1400, 1700, 2000};
         unique_ptr<Tile> mp {new CampusBuilding{39, 400, "MP", 2, "Flagship", 200, mprent}};
         tiles[39] = move(mp);
-        Player bank; //help
-        Game game{playerList, bank, tiles};
+
+        Game game{playerList, tiles};
     }
     while(!(game.getGameOver())){
         string cmd;

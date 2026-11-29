@@ -109,6 +109,9 @@ Player &Game::getCurrentPlayer(){
 }
 
 bool Game::getGameOver(){
+    if (playerlist.size() <= 1){
+        gameOver = true;
+    }
     return gameOver;
 }
 
