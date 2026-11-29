@@ -53,7 +53,9 @@ int main(int argc, char ** argv) {
             Player *currentp = &(game->getCurrentPlayer());
             cout << "Please enter valid command: ";
             cin >> cmd;
-            if (cin.fail() || cmd == "quit" ) break; // Game ends when EOF or command quit
+            if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
+                return 0;
+            } 
             else if (cmd == "roll" ){
                 int count = 0;
                 if (game->getCanEndTurn() == false){ // need to fix
