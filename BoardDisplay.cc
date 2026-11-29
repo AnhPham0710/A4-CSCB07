@@ -1,6 +1,7 @@
 #include <string>
 #include "BoardDisplay.h"
 #include "CampusBuilding.h"
+#include "util.h"
 
 using namespace std;
 
@@ -12,21 +13,12 @@ BoardDisplay::BoardDisplay(
     , playerPositions{}
     , improvements{vector<int>(40, 0)}
     , symbols{symbols}
-    , logo{
-         "___________________________________________________ ",
-        "|                                                   |",
-        "|  ###  ###  ##  ###  ###   ##  ###   ##  #    #  # |",
-        "| #    #    #  # #  # #  # #  # #  # #  # #    #  # |",
-        "|  ##  #    #### ###  ###  #  # ###  #  # #    #### |",
-        "|    # #    #  # # #  #  # #  # #    #  # #     ##  |",
-        "| ###   ### #  # #  # ###   ##  #     ##  ####  ##  |",
-        "|___________________________________________________|"
-    }
+    , logo{drawLogo()}
 {
     // drawing the Board at base state
     DrawEmptyBoard(baseBoard);
     EnterTiles(baseBoard);
-    logoDraw(baseBoard);
+    logoDraw(baseBoard, logo);
     game->attach(this);
 }
 
@@ -58,71 +50,6 @@ void BoardDisplay::notify(){
     }
 }
 
-// drawing orignal board as local variable
-const string Board[] = {
-        "_________________________________________________________________________________________",
-        "|Raccoon|       |ARTS & |       |       |ASP    |       |       |TC     |       |GO TO  |",
-        "|Raid   |-------|ADMIN  |-------|-------|       |-------|-------|       |-------|TIMS   |",
-        "|       |IC     |       |HL     |IA     |       |EV     |SY     |       |ETP    |       |",
-        "|       |       |       |       |       |       |       |       |       |       |       |",
-        "|_______|_______|_______|_______|_______|_______|_______|_______|_______|_______|_______|",
-        "|       |                                                                       |       |",
-        "|-------|                                                                       |-------|",
-        "|AC     |                                                                       |IH     |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|       |                                                                       |       |",
-        "|-------|                                                                       |-------|",
-        "|BV     |                                                                       |KW     |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|SL     |                                                                       |SL     |",
-        "|       |                                                                       |       |",
-        "|       |                                                                       |       |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|       |                                                                       |       |",
-        "|-------|                                                                       |-------|",
-        "|HW     |                                                                       |AM     |",
-        "|       |          ___________________________________________________          |       |",
-        "|_______|         |                                                   |         |_______|",
-        "|HC     |         |  ###  ###  ##  ###  ###   ##  ###   ##  #    #  # |         |KOA    |",
-        "|       |         | #    #    #  # #  # #  # #  # #  # #  # #    #  # |         |       |",
-        "|       |         |  ##  #    #### ###  ###  #  # ###  #  # #    #### |         |       |",
-        "|       |         |    # #    #  # # #  #  # #  # #    #  # #     ##  |         |       |",
-        "|_______|         | ###   ### #  # #  # ###   ##  #     ##  ####  ##  |         |_______|",
-        "|       |         |___________________________________________________|         |ARTS & |",
-        "|-------|                                                                       |ADMIN  |",
-        "|BD     |                                                                       |       |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|       |                                                                       |       |",
-        "|-------|                                                                       |-------|",
-        "|UMG    |                                                                       |SW     |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|AQ     |                                                                       |CO-OP  |",
-        "|       |                                                                       |FEE    |",
-        "|       |                                                                       |       |",
-        "|       |                                                                       |       |",
-        "|_______|                                                                       |_______|",
-        "|       |                                                                       |       |",
-        "|-------|                                                                       |-------|",
-        "|CF     |                                                                       |MP     |",
-        "|       |                                                                       |       |",
-        "|_______|_______________________________________________________________________|_______|",
-        "|Tims   |       |       |ARTS & |       |JF     |TUITION|       |SL     |       |COLLECT|",
-        "|Line   |-------|-------|ADMIN  |-------|       |       |-------|       |-------|OSAP   |",
-        "|       |ML     |DMG    |       |LLB    |       |       |HH     |       |CH     |       |",
-        "|       |       |       |       |       |       |       |       |       |       |       |",
-        "|_______|_______|_______|_______|_______|_______|_______|_______|_______|_______|_______|"
-};
-
-// tile order version on the assignment description
-const string TilesDefault[] = {"COLLECT OSAP", "CH", "SL", "HH", "TUITION", "JF", "LLB", "ARTS & ADMIN", "DMG", "ML",
-                        "Tims Line", "CF", "AQ", "UMG", "BD", "HC", "HW", "SL", "BV", "AC",
-                        "Raccoon Raid", "IC", "ARTS & ADMIN", "HL", "IA", "ASP", "EV", "SY", "TC", "ETP",
-                        "GO TO TIMS", "IH", "KW", "SL", "AM", "KOA", "ARTS & ADMIN", "SW", "CO-OP FEE", "MP"};
 // fields for board/tile parameter
 const int tileWidth = 8; // should be higher than 7
 const int tileHeight = 5; // should be higher than 4
@@ -203,9 +130,6 @@ void BoardDisplay::EnterTiles(vector<string> &Board1) {
 }
 
 // helper function to draw logo in the middle of the board
-void BoardDisplay::logoDraw(vector<string> &Board1) {
-    logoDraw(Board1, logo);
-}
 
 void BoardDisplay::logoDraw(vector<string> &Board1, const vector<string> &logo) {
     // check if the logo is of valid size

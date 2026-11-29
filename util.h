@@ -13,6 +13,8 @@ int diceRoll();
 
 double uniform(double l, double r);
 
+vector<string> drawLogo();
+
 vector<unique_ptr<Tile>> makeBoard();
 
 #endif

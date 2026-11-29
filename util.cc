@@ -38,6 +38,19 @@ double uniform(double l, double r) {
 
     return dist(gen);
 }
+vector<string> drawLogo() {
+    vector<string> logo{
+         "___________________________________________________ ",
+        "|                                                   |",
+        "|  ###  ###  ##  ###  ###   ##  ###   ##  #    #  # |",
+        "| #    #    #  # #  # #  # #  # #  # #  # #    #  # |",
+        "|  ##  #    #### ###  ###  #  # ###  #  # #    #### |",
+        "|    # #    #  # # #  #  # #  # #    #  # #     ##  |",
+        "| ###   ### #  # #  # ###   ##  #     ##  ####  ##  |",
+        "|___________________________________________________|"
+    };
+    return logo;
+}
 
 vector<unique_ptr<Tile>> makeBoard() {
     vector<unique_ptr<Tile>> tiles {40};
