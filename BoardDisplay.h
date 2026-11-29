@@ -13,7 +13,10 @@ class BoardDisplay: public Observer {
     map<char, int> playerPositions;
     vector<int> improvements;
     vector<char> symbols;
+    std::vector<std::string> baseBoard;
     void positionCalc(int tile, int &row, int &col);
+    void DrawEmptyBoard(std::vector<std::string> &baseBoard);
+    void EnterTiles(std::vector<std::string> &baseBoard);
     public:
         BoardDisplay (Game *game, const vector<char> &symbols);
         ~BoardDisplay();

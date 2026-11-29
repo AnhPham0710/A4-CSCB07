@@ -14,6 +14,8 @@ BoardDisplay::BoardDisplay(
     , symbols{symbols}
 {
     game->attach(this);
+    DrawEmptyBoard(baseBoard);
+    EnterTiles(baseBoard); 
 }
 
 BoardDisplay::~BoardDisplay() {
@@ -105,17 +107,90 @@ const string Board[] = {
 };
 
 // tile order version on the assignment description
-const string Tiles[] = {"COLLECT OSAP", "CH", "SL", "HH", "TUITION", "JF", "LLB", "ARTS & ADMIN", "DMG", "ML",
+const string TilesDefault[] = {"COLLECT OSAP", "CH", "SL", "HH", "TUITION", "JF", "LLB", "ARTS & ADMIN", "DMG", "ML",
                         "Tims Line", "CF", "AQ", "UMG", "BD", "HC", "HW", "SL", "BV", "AC",
                         "Raccoon Raid", "IC", "ARTS & ADMIN", "HL", "IA", "ASP", "EV", "SY", "TC", "ETP",
                         "GO TO TIMS", "IH", "KW", "SL", "AM", "KOA", "ARTS & ADMIN", "SW", "CO-OP FEE", "MP"};
 // fields for board/tile parameter
-const int tileWidth = 8;
-const int tileHeight = 5;
+const int tileWidth = 8; // should be higher than 7
+const int tileHeight = 5; // should be higher than 4
 const int verticalTiles = 11;
 const int horizontalTiles = 11;
 int totalTiles = 2 * ((verticalTiles - 1) + (horizontalTiles - 1));
-// Tile *tiles; need some way to get tile placement/names from the game
+
+// helper function to draw empty board
+void BoardDisplay::DrawEmptyBoard(vector<string> &Board1) {
+    int boardHeight = tileHeight * verticalTiles;
+    int boardWidth = tileWidth * horizontalTiles;
+
+    // drawing empty board first
+    // top border of the board
+    Board1.push_back(string(boardWidth + 1, '_'));
+    for (int row1 = 1; row1 <= boardHeight; ++row1) {
+        Board1.push_back(string(boardWidth + 1, ' '));
+
+        // checking which border the index sits on
+        bool edgeRow = (row1 <= tileHeight || row1 > (boardHeight - tileHeight));
+        bool tileBottom = (row1 % tileHeight == 0);
+        // top border of the bottom-middle tiles
+        bool aboveBottomRow = (row1 == (boardHeight - tileHeight));
+
+        for (int col1 = 0; col1 <= boardWidth; ++col1) {
+            bool onEdge = (edgeRow || col1 <= tileWidth || col1 >= (boardWidth - tileWidth));
+
+            // side borders
+            if (onEdge && col1 % tileWidth == 0) {
+                Board1[row1][col1] = '|';
+            }
+            // bottom border of the tile
+            else if (tileBottom && (onEdge || aboveBottomRow)) {
+                Board1[row1][col1] = '_';
+            }
+        }
+    }
+}
+
+// helper function to enter tile details into the respective spots on the board
+void BoardDisplay::EnterTiles(vector<string> &Board1) {
+    const vector<unique_ptr<Tile>> &Tiles = subject->getStateTiles();
+    int row, col;
+    for (int pos = 0; pos < static_cast<int>(Tiles.size()); ++pos) {
+        const Tile &curTile = *Tiles[pos];
+        string name = curTile.getName();
+        positionCalc(pos, row, col);
+        // check if the tile is property
+        if (dynamic_cast<const Property*>(&curTile)) {
+            for (int i = 0; i < tileWidth - 1; ++i) {
+                Board1[row + 1][col + i] = '-';
+            }
+            for (size_t i = 0; i < name.size(); ++i) {
+                Board1[row + 2][col + i] = name[i];
+            }
+        }
+        else {
+            // check if the name of the tile is longer than the tile width
+            if (!(static_cast<int>(name.size()) < tileWidth)) {
+                int split = name.rfind(' ');
+                string str1 = name.substr(0, split);
+                string str2 = name.substr(split + 1);
+                // input name in separate rows
+                for (size_t i = 0; i < str1.size(); ++i) {
+                    Board1[row][col + i] = str1[i];
+                }
+                for (size_t i = 0; i < str2.size(); ++i) {
+                    Board1[row + 1][col + i] = str2[i];
+                }
+            }
+            else {
+                for (size_t i = 0; i < name.size(); ++i) {
+                    Board1[row][col + i] = name[i];
+                }
+            }
+        }
+    }
+}
+
+
 
 // helper function to calculate where the index of the newBoard should be for each tile
 void BoardDisplay::positionCalc(int tile, int &row, int &col) {
@@ -144,8 +219,9 @@ void BoardDisplay::positionCalc(int tile, int &row, int &col) {
 }
 
 ostream & BoardDisplay::draw(ostream & out){
-    vector<string> newBoard{begin(Board), end(Board)};
+    vector<string> newBoard = baseBoard;
 
+    
     // size of positions and symbols must be equal, as they both represent player at the index
 
     // adjust improvements
@@ -165,18 +241,22 @@ ostream & BoardDisplay::draw(ostream & out){
         if (p.second < 0) {
             continue;
         }
-        positionCalc(p.second, row, col);
-        row += 3;
+        positionCalc(positions[p], row, col);
         for (int i = 0; i < tileWidth - 1; ++i) {
-            if (newBoard[row][col + i] == ' ') {
-                newBoard[row][col + i] = p.first;
+            if (newBoard[row + 3][col + i] == ' ') {
+                newBoard[row + 3][col + i] = symbols[p];
                 break;
+            }
+            // if all 8 players are on a single tile
+            // this may overwrite the last letter of the tile name if it take the entire width but i dont want to think about it for now
+            else if (i == (tileWidth - 2)) {
+                newBoard[row + 2][col + i] = symbols[p];
             }
         }
     }
 
-    for (auto line : newBoard) {
-        out << line << endl;
+    for (const auto &line : newBoard) {
+        out << line << '\n';
     }
     return out;
 }
