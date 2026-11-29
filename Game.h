@@ -23,7 +23,6 @@ class Game: public Subject {
             bool gameOver = false
         );
         Game(CyclicList<Player> currentPlayer,
-             Player bank,
              vector<unique_ptr<Tile>> tiles,
              int totalActiveCups = 0,
              int doubles = 0,

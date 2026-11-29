@@ -23,11 +23,10 @@ public:
             const char character,
             int timsCups,
             int money,
-            vector<Property*> &ownedProperties,
-            bool timsWaiting = false,
-            int waitCount = 0,
             int worth = 0,
-            int position = 0);
+            int position = 0,
+            bool timsWaiting = false,
+            int waitCount = 0);
 
     std::string getName() const;
     char getChar() const;

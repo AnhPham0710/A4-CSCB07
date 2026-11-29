@@ -9,7 +9,7 @@ class StudentCentre: public Tile {
     vector<int> distances;
     vector<double> probabilities;
 public:
-    StudentCentre(int position, vector<int> &distances, vector<double> &probabilities);
+    StudentCentre(int position, vector<int> &distances, vector<double> &probabilities, int goToTimsPos, int OSAPpos);
     string onLandMessage(string player) override;
     // also returns a coffee cup with 1% chance. Ignore if at 4 cups.
     string landed(string player) override;

@@ -2,13 +2,19 @@
 #include "util.h"
 #include <stdexcept>
 
-StudentCentre::StudentCentre(int position,
-                             vector<int> &distances,
-                             vector<double> &probabilities)
-                            : Tile{position, "Student Centre"}
-                            , distances{distances}
-                            , probabilities{probabilities}
+StudentCentre::StudentCentre(
+    int position,
+    vector<int> &distances,
+    vector<double> &probabilities,
+    int goToTimsPos,
+    int OSAPpos
+)
+    : Tile{position, "Student Centre"}
+    , distances{distances}
+    , probabilities{probabilities}
 {
+    distances.push_back(goToTimsPos - position);
+    distances.push_back(OSAPpos - position);
     double sum = 0;
     for (double d : probabilities) {
         sum += d;
