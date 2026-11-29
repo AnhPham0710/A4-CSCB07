@@ -23,11 +23,11 @@
 using namespace std;
 
 int main(int argc, char ** argv) {
+    Game game;
     if (argc == 3){
         string load = argv[1];
         if (load == "-load"){
             string line, filename, infile;
-            Game game;
             filename = argv[2];
             cin >> filename;
             getline(cin, line ); // throw away rest of line.
@@ -57,6 +57,8 @@ int main(int argc, char ** argv) {
             unique_ptr<Player> p { new Player {playerName, character, 0, 1500, properties} }; 
             playerList.add(move(p));
         }
+
+        //default vector of tiles
         vector<unique_ptr<Tile>> tiles {40}; 
         vector<int> residencecost {0, 25, 50, 100, 200};
         vector<int> athelticfmul {0, 4, 10};
@@ -179,7 +181,7 @@ int main(int argc, char ** argv) {
             if (cin.fail() || cmd == "quit" ) break; // Game ends when EOF or command quit
             else if (cmd == "roll" ){ 
                 int count = 0;
-                if (game.getDiceRolled() == false){ // need to fix
+                if (game.getCanEndTurn() == false){ // need to fix
                     if (count < 3){  //if doubles is rolled 3 times, move to jail
                         game.rollDice();
                         ++count;
@@ -190,7 +192,7 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "next") { //current player declearing the end of their turn
-                if (game.getDiceRolled()) {
+                if (game.getCanEndTurn()) {
                     game.nextPlayer();
                     break;
                 }
@@ -206,7 +208,7 @@ int main(int argc, char ** argv) {
                 cin >> receiver;
                 cin >> give;
                 cin >> receive;
-                Player *receiverp = &(game.findPlayer(receiver));
+                Player *receiverp = game.findPlayer(receiver);
                 if (receiverp == nullptr){
                     cout << "The player you are trying to trade with does not exist." << endl;
                 }
@@ -247,7 +249,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
                 cin >> filename;
-                game.save(filename); //will add
+                //game.save(filename); will add
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;

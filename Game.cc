@@ -103,6 +103,26 @@ bool Game::getCanEndTurn(){
     return canEndTurn;
 }
 
+
+Player* Game::findPlayer(const string &s) {
+    Player *anchor = &(currentPlayer.getCurrent());
+    currentPlayer.advance();
+    Player *cur = &(currentPlayer.getCurrent());
+    while (cur != anchor) {
+        if (cur->getName() == s) {
+            return cur;
+        }
+        else {
+            currentPlayer.advance();
+        }
+        cur = &(currentPlayer.getCurrent());
+    }
+    return nullptr;
+}
+
+
+
+
 const CyclicList<Player> &Game::getStatePlayers() {
     return currentPlayer;
 }
@@ -111,11 +131,6 @@ const vector<unique_ptr<Tile>> &Game::getStateTiles() {
     return tiles;
 }
 
-
-
-// Player* Player::findPlayer(const string &s) {
-//     continue;
-// }
 
 istream & operator>>(istream& in, Game& game ) { //still have to add checks for invalid file
     int numPlayers = 0;
