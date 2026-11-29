@@ -21,6 +21,9 @@ class CyclicList {
     int length;
 
 public:
+    // A default initialized list, MUST call add() at least once before usage.
+    // ALL methods except add() will throw on call before using add() for the first time
+    CyclicList();
     // must be constructed with at least 1 player
     CyclicList(unique_ptr<T> elem);
     ~CyclicList();
