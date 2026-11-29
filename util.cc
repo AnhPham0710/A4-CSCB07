@@ -14,7 +14,7 @@ int diceRoll() {
 
 double uniform(double l, double r) {
     if (l >= r)
-        throw new invalid_argument{"lower bound for uniform random is higher than upper bound"};
+        throw invalid_argument{"lower bound for uniform random is higher than upper bound"};
     random_device rd;
     mt19937 gen(rd());
 

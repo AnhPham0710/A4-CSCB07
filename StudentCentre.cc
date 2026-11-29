@@ -13,14 +13,14 @@ StudentCentre::StudentCentre(
     , distances{distances}
     , probabilities{probabilities}
 {
-    distances.push_back(goToTimsPos - position);
-    distances.push_back(OSAPpos - position);
+    this -> distances.push_back(goToTimsPos - position);
+    this -> distances.push_back(OSAPpos - position);
     double sum = 0;
     for (double d : probabilities) {
         sum += d;
     }
     if (abs(sum - 1) > 1e-6) {
-        throw new invalid_argument("probabilities do not sum to 1");
+        throw invalid_argument("probabilities do not sum to 1");
     }
 }
 
@@ -48,5 +48,5 @@ string StudentCentre::landed(string player) {
         }
     }
     // shouldn't be reachable, but a sanity check nonetheless
-    throw new logic_error("uncaught probability error");
+    throw logic_error("uncaught probability error");
 }
