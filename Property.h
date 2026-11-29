@@ -24,9 +24,9 @@ public:
     string assignOwner(string player);
     string mortgage();
     string unmortgage();
-    string getOwner();
-    int getImprovementCount();
-    int getPlayerOwnCount();
+    string getOwner() const;
+    int getImprovementCount() const;
+    int getPlayerOwnCount() const;
     void updateOwnCount(int newCount);
     string onLandMessage(string player) override;
     virtual string landed(string player) override;

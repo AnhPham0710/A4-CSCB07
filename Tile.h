@@ -10,8 +10,9 @@ class Tile {
 
 public:
     Tile(int position, string name);
-    int getPosition();
-    string getName();
+    virtual ~Tile() = default;
+    int getPosition() const;
+    string getName() const;
     // returns message to display when a player lands here
     virtual string onLandMessage(string player) = 0;
     // returns a command for what the tile does

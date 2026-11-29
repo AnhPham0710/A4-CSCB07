@@ -12,12 +12,22 @@ BoardDisplay::BoardDisplay(
     , playerPositions{}
     , improvements{vector<int>(40, 0)}
     , symbols{symbols}
+    , logo{
+         "___________________________________________________ ",
+        "|                                                   |",
+        "|  ###  ###  ##  ###  ###   ##  ###   ##  #    #  # |",
+        "| #    #    #  # #  # #  # #  # #  # #  # #    #  # |",
+        "|  ##  #    #### ###  ###  #  # ###  #  # #    #### |",
+        "|    # #    #  # # #  #  # #  # #    #  # #     ##  |",
+        "| ###   ### #  # #  # ###   ##  #     ##  ####  ##  |",
+        "|___________________________________________________|"
+    }
 {
-    game->attach(this);
     // drawing the Board at base state
     DrawEmptyBoard(baseBoard);
     EnterTiles(baseBoard);
     logoDraw(baseBoard);
+    game->attach(this);
 }
 
 BoardDisplay::~BoardDisplay() {
@@ -154,7 +164,7 @@ void BoardDisplay::DrawEmptyBoard(vector<string> &Board1) {
 
 // helper function to enter tile details into the respective spots on the board
 void BoardDisplay::EnterTiles(vector<string> &Board1) {
-    const vector<unique_ptr<Tile>> &Tiles = subject->getStateTiles();
+    const vector<unique_ptr<Tile>> &Tiles = game->getStateTiles();
     int row, col;
     for (int pos = 0; pos < static_cast<int>(Tiles.size()); ++pos) {
         const Tile &curTile = *Tiles[pos];
@@ -193,11 +203,15 @@ void BoardDisplay::EnterTiles(vector<string> &Board1) {
 }
 
 // helper function to draw logo in the middle of the board
+void BoardDisplay::logoDraw(vector<string> &Board1) {
+    logoDraw(Board1, logo);
+}
+
 void BoardDisplay::logoDraw(vector<string> &Board1, const vector<string> &logo) {
     // check if the logo is of valid size
     int maxLength = -1;
     int logoHeight = static_cast<int>(logo.size());
-    for (auto line : logo) {
+    for (const auto &line : logo) {
         if (maxLength < static_cast<int>(line.size())) {
             maxLength = static_cast<int>(line.size());
         }
@@ -223,7 +237,7 @@ void BoardDisplay::logoDraw(vector<string> &Board1, const vector<string> &logo) 
 
 
 // helper function to calculate where the index of the newBoard should be for each tile
-void BoardDisplay::positionCalc(int tile, int &row, int &col) {
+void BoardDisplay::positionCalc(int tile, int &row, int &col) const {
     // bottom tiles
     if (tile < horizontalTiles) {
         row = (verticalTiles - 1) * tileHeight + 1;
@@ -271,16 +285,16 @@ ostream & BoardDisplay::draw(ostream & out){
         if (p.second < 0) {
             continue;
         }
-        positionCalc(positions[p], row, col);
+        positionCalc(p.second, row, col);
         for (int i = 0; i < tileWidth - 1; ++i) {
             if (newBoard[row + 3][col + i] == ' ') {
-                newBoard[row + 3][col + i] = symbols[p];
+                newBoard[row + 3][col + i] = p.first;
                 break;
             }
             // if all 8 players are on a single tile
             // this may overwrite the last letter of the tile name if it take the entire width but i dont want to think about it for now
             else if (i == (tileWidth - 2)) {
-                newBoard[row + 2][col + i] = symbols[p];
+                newBoard[row + 2][col + i] = p.first;
             }
         }
     }

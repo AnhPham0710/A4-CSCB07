@@ -12,7 +12,8 @@ Property::Property(int position, string name,
                   : Tile{position, name}
                   , owner{owner}
                   , price{price}
-                  , improvementCount{improvementCount} {}
+                  , improvementCount{improvementCount}
+                  , playerOwnCount{0} {}
 
 Property::~Property() {}
 
@@ -37,15 +38,15 @@ string Property::unmortgage() {
     return "payment " + owner + " Bank " + to_string(cost);
 }
 
-string Property::getOwner() {
+string Property::getOwner() const {
     return owner;
 }
 
-int Property::getImprovementCount() {
+int Property::getImprovementCount() const {
     return improvementCount;
 }
 
-int Property::getPlayerOwnCount() {
+int Property::getPlayerOwnCount() const {
     return playerOwnCount;
 }
 
