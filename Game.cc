@@ -5,6 +5,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <fstream>
 #include <sstream>
 
 Game::Game(int totalActiveCups,
@@ -118,19 +119,29 @@ Player* Game::findPlayer(const string &s) {
     Player *anchor = &(playerlist.getCurrent());
     playerlist.advance();
     Player *cur = &(playerlist.getCurrent());
+    Player *target = nullptr;
     while (cur != anchor) {
         if (cur->getName() == s) {
-            return cur;
+            target = cur;
         }
-        else {
-            playerlist.advance();
-        }
+        playerlist.advance();
         cur = &(playerlist.getCurrent());
     }
-    return nullptr;
+
+    return target;
 }
 
+void Game::save(const string filename) {
+    ofstream myFile(filename);
+    int numPlayers = playerlist.size();
+    string snumPlayers = to_string(numPlayers);
+    myFile << numPlayers << endl;
+    for (int i = 0; i < numPlayers; ++i){
+        string name, stimsCups, smoney, sposition;
+        name = getCurrentPlayer().getName();
+    }
 
+}
 
 
 const CyclicList<Player> &Game::getStatePlayers() {
@@ -197,7 +208,6 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             int improvement = stoi(simprovement);
 
             while (tiles[index]->getName() != tilename) ++index;
-            // int index = findProperty(tilename); //will have to add this method
             Property* p = dynamic_cast<Property*>(tiles[index].get());
             if (p == nullptr) throw new runtime_error("could not read the line (is it not a property?): " + line);
             p->assignOwner(owner);
