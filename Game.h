@@ -41,6 +41,7 @@ class Game: public Subject {
         Player &getCurrentPlayer();
         bool getGameOver();
         bool getCanEndTurn();
+        Player* findPlayer(const string &s);
         const CyclicList<Player> &getStatePlayers();
         const vector<unique_ptr<Tile>> &getStateTiles();
 };
