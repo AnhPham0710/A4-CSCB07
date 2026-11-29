@@ -145,13 +145,23 @@ void Player::updateTimsStatus(bool waiting) {
 }
 
 void Player::mortgage(const string &sproperty){
-    Property *p = findProperty(sproperty);
-    p->mortgage();
+    try {
+            Property *p = findProperty(sproperty);
+            p->mortgage();
+        } catch (invalid_argument &e) {
+
+            return;
+        }
 }
 
-void Player::unmortgage(const std::string &sproperty){
-    Property *p = findProperty(sproperty);
-    p->unmortgage();
+void Player::unmortgage(const string &sproperty){
+    try {
+            Property *p = findProperty(sproperty);
+            p->unmortgage();
+        } catch (invalid_argument &e) {
+
+            return;
+        }
 }
 
 // “playerName, money: <amount>, properties: <property 1>, <property 2>, … ”
