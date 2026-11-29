@@ -2,7 +2,6 @@
 #include "Game.h"
 #include "util.h"
 
-#include <exception>
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -12,7 +11,6 @@
 using namespace std;
 
 int main(int argc, char ** argv) {
-    try {
     Game game;
     if (argc == 3){
         string load = argv[1];
@@ -35,7 +33,7 @@ int main(int argc, char ** argv) {
             cin.ignore();
             cout << "Please enter a valid number of players: ";
         }
-        CyclicList<Player> playerList; // need default ctor
+        CyclicList<Player> playerList;
         for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
             string playerName;
             char character;
@@ -43,7 +41,7 @@ int main(int argc, char ** argv) {
             cin >> playerName;
             cout << "Choose your character: ";
             cin >> character;
-            unique_ptr<Player> p { new Player {playerName, character, 0, 1500} };
+            unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
             playerList.add(std::move(p));
         }
 
@@ -138,8 +136,5 @@ int main(int argc, char ** argv) {
     }
     // game has ended
     cout << game.getCurrentPlayer() << " wins!" << endl;
-    } catch (logic_error &e) {
-        cerr << e.what() << endl;
-    }
 }
 
