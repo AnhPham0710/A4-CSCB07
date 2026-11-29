@@ -265,7 +265,7 @@ void BoardDisplay::positionCalc(int tile, int &row, int &col) const {
 ostream & BoardDisplay::draw(ostream & out){
     vector<string> newBoard = baseBoard;
 
-    
+
     // size of positions and symbols must be equal, as they both represent player at the index
 
     // adjust improvements

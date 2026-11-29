@@ -1,6 +1,10 @@
 #ifndef UTIL_H
 #define UTIL_H
 
+#include <memory>
+#include <vector>
+#include "Tile.h"
+
 inline constexpr double TIMS_CUP_CHANCE = 0.01;
 inline constexpr double MORTGAGE_RATE = 0.5;
 inline constexpr double UNMORTGAGE_TAX = 0.1;
