@@ -185,7 +185,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             int money = stoi(smoney);
             int timsCups = stoi(stimsCups);
             totalActiveCups += timsCups;
-            unique_ptr<Player> p {new Player{name, character, timsCups, money, stoi(sposition)}};
+            unique_ptr<Player> p {new Player{name, character, timsCups, money, {}, 0, stoi(sposition)}};
             list.add(std::move(p));
         }
 
