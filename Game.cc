@@ -25,13 +25,13 @@ Game::Game(int totalActiveCups,
         canEndTurn{canEndTurn},
         gameOver{gameOver} {}
 
-Game::Game(CyclicList<Player> currentPlayer,
+Game::Game(CyclicList<Player> playerlist,
            vector<unique_ptr<Tile>> tiles,
            int totalActiveCups,
            int doubles,
            bool canEndTurn,
            bool gameOver)
-    : currentPlayer{std::move(currentPlayer)},
+    : playerlist{std::move(playerlist)},
       bank{Player("Bank", '@', 999, 9999999)},
       tiles{std::move(tiles)},
       totalActiveCups{totalActiveCups},
@@ -42,30 +42,33 @@ Game::Game(CyclicList<Player> currentPlayer,
 Game::~Game() {}
 
 void Game::bankruptcy(Player *player) {
-    Player *anchor = &(currentPlayer.getCurrent());
+    Player *anchor = &(playerlist.getCurrent());
     // checking if the current player is the bankrupt one
     if (anchor == player) {
-        currentPlayer.deleteCurrent();
+        playerlist.deleteCurrent();
     }
     // cycling through rest of the list to get rid of the bankrupt player
     else {
-        currentPlayer.advance();
-        Player *cur = &(currentPlayer.getCurrent());
+        playerlist.advance();
+        Player *cur = &(playerlist.getCurrent());
         while (cur != anchor) {
             if (cur == player) {
-                currentPlayer.deleteCurrent();
+                playerlist.deleteCurrent();
             }
             else {
-                currentPlayer.advance();
+                playerlist.advance();
             }
-            cur = &(currentPlayer.getCurrent());
+            cur = &(playerlist.getCurrent());
         }
+    }
+    if (playerlist.size() == 1) {
+        gameOver = true;
     }
 }
 
 void Game::nextPlayer(){
     if (!canEndTurn) throw runtime_error("Cannot end turn before rolling dice");
-    currentPlayer.advance();
+    playerlist.advance();
     canEndTurn = false;
     doubles = 0;
 }
@@ -92,7 +95,7 @@ void Game::rollDice() {
 
 
 Player &Game::getCurrentPlayer(){
-    return currentPlayer.getCurrent();
+    return playerlist.getCurrent();
 }
 
 bool Game::getGameOver(){
@@ -105,17 +108,17 @@ bool Game::getCanEndTurn(){
 
 
 Player* Game::findPlayer(const string &s) {
-    Player *anchor = &(currentPlayer.getCurrent());
-    currentPlayer.advance();
-    Player *cur = &(currentPlayer.getCurrent());
+    Player *anchor = &(playerlist.getCurrent());
+    playerlist.advance();
+    Player *cur = &(playerlist.getCurrent());
     while (cur != anchor) {
         if (cur->getName() == s) {
             return cur;
         }
         else {
-            currentPlayer.advance();
+            playerlist.advance();
         }
-        cur = &(currentPlayer.getCurrent());
+        cur = &(playerlist.getCurrent());
     }
     return nullptr;
 }
@@ -124,7 +127,7 @@ Player* Game::findPlayer(const string &s) {
 
 
 const CyclicList<Player> &Game::getStatePlayers() {
-    return currentPlayer;
+    return playerlist;
 }
 
 const vector<unique_ptr<Tile>> &Game::getStateTiles() {

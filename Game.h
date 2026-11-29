@@ -8,7 +8,7 @@
 #include "Subject.h"
 
 class Game: public Subject {
-    CyclicList<Player> currentPlayer;
+    CyclicList<Player> playerlist;
     Player bank;
     vector<unique_ptr<Tile>> tiles;
     int totalActiveCups;
@@ -22,7 +22,7 @@ class Game: public Subject {
             bool canEndTurn = false,
             bool gameOver = false
         );
-        Game(CyclicList<Player> currentPlayer,
+        Game(CyclicList<Player> playerlist,
              vector<unique_ptr<Tile>> tiles,
              int totalActiveCups = 0,
              int doubles = 0,

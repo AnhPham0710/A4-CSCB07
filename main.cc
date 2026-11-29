@@ -54,12 +54,12 @@ int main(int argc, char ** argv) {
             cout << "Choose your character: ";
             cin >> character;
             vector<Property *> properties;
-            unique_ptr<Player> p { new Player {playerName, character, 0, 1500, properties} }; 
+            unique_ptr<Player> p { new Player {playerName, character, 0, 1500, properties} };
             playerList.add(move(p));
         }
 
         //default vector of tiles
-        vector<unique_ptr<Tile>> tiles {40}; 
+        vector<unique_ptr<Tile>> tiles {40};
         vector<int> residencecost {0, 25, 50, 100, 200};
         vector<int> athelticfmul {0, 4, 10};
         vector<int> sldistance {-3, -2, -1, 1, 2, 3}; //go to tims line and advance to collect osap how??
@@ -179,7 +179,7 @@ int main(int argc, char ** argv) {
             Player *currentp = &(game.getCurrentPlayer());
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) break; // Game ends when EOF or command quit
-            else if (cmd == "roll" ){ 
+            else if (cmd == "roll" ){
                 int count = 0;
                 if (game.getCanEndTurn() == false){ // need to fix
                     if (count < 3){  //if doubles is rolled 3 times, move to jail
@@ -218,8 +218,8 @@ int main(int argc, char ** argv) {
                 }
 
             }
-            
-            else if (cmd == "improve"){ 
+
+            else if (cmd == "improve"){
                 string property;
                 string choice;
                 cin >> property;
@@ -238,7 +238,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 game.bankruptcy(currentp);
                 game.nextPlayer();
-                break; 
+                break;
             }
             else if (cmd == "asset"){ //curent player displays their assets
                 cout << *currentp << endl;
@@ -255,7 +255,8 @@ int main(int argc, char ** argv) {
                 cout << "Invalid command! Please try again."<< endl;
             }
         }
-        continue; //placeholder for playercount check for end condition
     }
+    // game has ended
+    cout << game.getCurrentPlayer() << " wins!" << endl;
 }
 
