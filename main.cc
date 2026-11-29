@@ -71,7 +71,7 @@ int main(int argc, char ** argv) {
         vector<int> chrent {2,10,30,90,160,250};
         unique_ptr<Tile> ch {new CampusBuilding{1, 40, "CH", 2, "Heritage", 50, chrent}};
         tiles[1] = move(ch);
-        unique_ptr<Tile> sl1 {new StudentCentre{2, sldistance, sldprob}};
+        unique_ptr<Tile> sl1 {new StudentCentre{2, sldistance, sldprob, 30, 0}};
         tiles[2] = move(sl1);
         vector<int> hhrent {4,20,60,180,320,450};
         unique_ptr<Tile> hh {new CampusBuilding{3, 60, "HH", 2, "Heritage", 50, hhrent}};
@@ -107,7 +107,7 @@ int main(int argc, char ** argv) {
         vector<int> hwrent {14, 70, 200, 550, 750, 950};
         unique_ptr<Tile> hw {new CampusBuilding{16, 180, "HW", 3, "Core", 100, hwrent}};
         tiles[16] = move(hw);
-        unique_ptr<Tile> sl2 {new StudentCentre{17, sldistance, sldprob}};
+        unique_ptr<Tile> sl2 {new StudentCentre{2, sldistance, sldprob, 30, 0}};
         tiles[17] = move(sl2);
         vector<int> bvrent {14, 70, 200, 550, 750, 950};
         unique_ptr<Tile> bv {new CampusBuilding{18, 180, "BV", 3, "Core", 100, bvrent}};
@@ -151,7 +151,7 @@ int main(int argc, char ** argv) {
         vector<int> kwrent {26, 130, 390, 900, 1100, 1275};
         unique_ptr<Tile> kw {new CampusBuilding{32, 300, "KW", 3, "Community", 200, kwrent}};
         tiles[32] = move(kw);
-        unique_ptr<Tile> sl3 {new StudentCentre{33, sldistance, sldprob}};
+        unique_ptr<Tile> sl3 {new StudentCentre{2, sldistance, sldprob, 30, 0}};
         tiles[33] = move(sl3);
         vector<int> amrent {28, 150, 450, 1000, 1200, 1400};
         unique_ptr<Tile> am {new CampusBuilding{34, 320, "AM", 3, "Community", 200, amrent}};
