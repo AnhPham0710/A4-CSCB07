@@ -9,4 +9,6 @@ int diceRoll();
 
 double uniform(double l, double r);
 
+vector<unique_ptr<Tile>> makeBoard();
+
 #endif
