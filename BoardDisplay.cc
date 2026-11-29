@@ -170,8 +170,8 @@ void BoardDisplay::EnterTiles(vector<string> &Board1) {
         const Tile &curTile = *Tiles[pos];
         string name = curTile.getName();
         positionCalc(pos, row, col);
-        // check if the tile is property
-        if (dynamic_cast<const Property*>(&curTile)) {
+        // check if the tile is Campus Building
+        if (dynamic_cast<const CampusBuilding*>(&curTile)) {
             for (int i = 0; i < tileWidth - 1; ++i) {
                 Board1[row + 1][col + i] = '-';
             }
