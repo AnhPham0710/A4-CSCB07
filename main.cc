@@ -1,6 +1,5 @@
 
 #include "Game.h"
-#include "Observer.h"
 #include "util.h"
 
 #include <iostream>
@@ -43,13 +42,13 @@ int main(int argc, char ** argv) {
             cout << "Choose your character: ";
             cin >> character;
             unique_ptr<Player> p { new Player {playerName, character, 0, 1500} };
-            playerList.add(move(p));
+            playerList.add(std::move(p));
         }
 
         //default vector of tiles
         vector<unique_ptr<Tile>> tiles = makeBoard();
 
-        Game game{move(playerList), move(tiles)};
+        Game game{std::move(playerList), std::move(tiles)};
     }
     while(!(game.getGameOver())){
         string cmd;
