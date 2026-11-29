@@ -111,8 +111,8 @@ void CyclicList<T>::add(unique_ptr<T> elem) {
 
 template<typename T>
 void CyclicList<T>::deleteCurrent() {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
-    if (length == 1) throw new runtime_error("Cannot delete last element of a CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 1) throw runtime_error("Cannot delete last element of a CyclicList.");
     // temporarily store previous and next node for readability
     auto p = current->prev;
     auto n = current->next;
@@ -124,25 +124,25 @@ void CyclicList<T>::deleteCurrent() {
 
 template<typename T>
 T &CyclicList<T>::getCurrent() const {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     return *current->elem;
 }
 
 template<typename T>
 void CyclicList<T>::advance() {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     current = current->next;
 }
 
 template<typename T>
 void CyclicList<T>::retreat() {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     current = current->prev;
 }
 
 template<typename T>
 int CyclicList<T>::size() const {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     return length;
 }
 
@@ -173,7 +173,7 @@ bool CyclicList<T>::Iterator::operator!=(const Iterator &other) const {
 
 template<typename T>
 CyclicList<T>::Iterator CyclicList<T>::begin() const {
-    if (length == 0) throw new logic_error("Must call add() once on a default-initialized CyclicList.");
+    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     return Iterator(current.get());
 }
 

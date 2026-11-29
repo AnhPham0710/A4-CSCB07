@@ -56,7 +56,7 @@ void Player::receiveProperty(Property *property) {
 
 void Player::loseProperty(Property *property) {
     auto location = find(ownedProperties.begin(), ownedProperties.end(), property);
-    if (location == ownedProperties.end()) throw new invalid_argument("Cannot lose a property that player does not own");
+    if (location == ownedProperties.end()) throw invalid_argument("Cannot lose a property that player does not own");
     ownedProperties.erase(location);
 }
 

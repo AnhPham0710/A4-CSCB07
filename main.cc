@@ -2,6 +2,7 @@
 #include "Game.h"
 #include "util.h"
 
+#include <exception>
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -11,6 +12,7 @@
 using namespace std;
 
 int main(int argc, char ** argv) {
+    try {
     Game game;
     if (argc == 3){
         string load = argv[1];
@@ -136,5 +138,8 @@ int main(int argc, char ** argv) {
     }
     // game has ended
     cout << game.getCurrentPlayer() << " wins!" << endl;
+    } catch (logic_error &e) {
+        cerr << e.what() << endl;
+    }
 }
 

@@ -31,9 +31,9 @@ string CampusBuilding::landed(string player) {
 }
 
 string CampusBuilding::updateImprovementCount(int newCount) {
-    if (newCount > 5) throw new invalid_argument("cannot add improvements beyond 5");
+    if (newCount > 5) throw invalid_argument("cannot add improvements beyond 5");
     if (getPlayerOwnCount() != monopolyThreshold)
-        throw new runtime_error("cannot update improvements without a monopoly.");
+        throw runtime_error("cannot update improvements without a monopoly.");
 
     int diff = newCount - getImprovementCount();
     int cost = diff * improvementCost;

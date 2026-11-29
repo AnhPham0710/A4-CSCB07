@@ -209,7 +209,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
 
             while (tiles[index]->getName() != tilename) ++index;
             Property* p = dynamic_cast<Property*>(tiles[index].get());
-            if (p == nullptr) throw new runtime_error("could not read the line (is it not a property?): " + line);
+            if (p == nullptr) throw runtime_error("could not read the line (is it not a property?): " + line);
             p->assignOwner(owner);
             CampusBuilding* cb = dynamic_cast<CampusBuilding*>(p);
             if (cb != nullptr) {

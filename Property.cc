@@ -18,8 +18,8 @@ Property::Property(int position, string name,
 Property::~Property() {}
 
 string Property::assignOwner(string player) {
-    if (player == owner) throw new invalid_argument("cannot transfer property to self");
-    if (improvementCount > 0) throw new logic_error("cannot transfer property with improvements");
+    if (player == owner) throw invalid_argument("cannot transfer property to self");
+    if (improvementCount > 0) throw logic_error("cannot transfer property with improvements");
     owner = player;
     notifyObservers();
     if (improvementCount == -1) return "mortgaged " + to_string(price * UNMORTGAGE_TAX);
@@ -27,7 +27,7 @@ string Property::assignOwner(string player) {
 }
 
 string Property::mortgage() {
-    if (improvementCount > 0) throw new logic_error("cannot mortgage property with improvements");
+    if (improvementCount > 0) throw logic_error("cannot mortgage property with improvements");
     improvementCount = -1;
     return "payment Bank " + owner + " " + to_string(price*MORTGAGE_RATE);
 }
