@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "TimsLine.h"
 #include "util.h"
 #include "Osap.h"
 #include "CampusBuilding.h"
@@ -120,20 +121,41 @@ void Game::setTotalCups(int newCount) {
 }
 
 string Game::diceAction(ostream &o, int roll1, int roll2) {
+    Player &A = getCurrentPlayer();
     int die1 = diceRoll();
     int die2 = diceRoll();
+    // custom rolls
     if (roll1 > 0 && roll2 > 0) {
         die1 = roll1;
         die2 = roll2;
     }
+
+    bool atTims = A.getTimswaiting();
+
     if (die1 == die2) {
         canEndTurn = false;
         ++doubles;
+        // can get out of tims by rolling doubles
+        if (atTims) {
+            A.updateTimsStatus(false);
+            o << A.getName() << " finally decided against buying coffee." << endl;
+            atTims = false;
+        }
     }
     else canEndTurn = true;
     o << "Rolled a " << die1 << " and " << die2 << "!" << endl;
 
-    int newPos = movePlayer(o, getCurrentPlayer(), die1 + die2);
+    if (atTims) {
+        int waitCount = A.incrementTims();
+        if (waitCount == 3) {
+            buyCoffee(o);
+            return "";
+        }
+        o << A.getName() << " did not leave Tims today." << endl;
+        return "";
+    }
+
+    int newPos = movePlayer(o, A, die1 + die2);
 
     return parseLand(o, newPos);
 }
@@ -187,8 +209,13 @@ string Game::parseMsg(ostream &o, string msg) {
                 throw logic_error("An inexistent player (" + nameB + ") was paid");
             }
         }
-        o << nameA << " paid " << nameB << " $" << money << endl;
-        A->giveMoney(money, B);
+        if (money >= 0) {
+            o << nameA << " paid " << nameB << " $" << money << endl;
+            A->giveMoney(money, B);
+        } else {
+            o << nameB << " paid " << nameA << " $" << -money << endl;
+            B->giveMoney(-money, A);
+        }
         return "";
     }
     if (command == "move_to") {
@@ -197,6 +224,12 @@ string Game::parseMsg(ostream &o, string msg) {
         ss >> nameA >> pos;
         Player *A = findPlayer(nameA);
         A->moveTo(pos);
+        // special case for anything sending player to Tim's
+        if (tiles[pos]->getName() == "Tim's Line") {
+            A->updateTimsStatus(true);
+            o << nameA << " is now stuck at Tim's." << endl;
+            return "";
+        }
         o << nameA << " moved to " << tiles[pos]->getName() << endl;
         return parseLand(o, pos);
     }
@@ -215,7 +248,7 @@ string Game::parseMsg(ostream &o, string msg) {
         if (totalActiveCups < MAX_TIM_CUP_AMOUNT) {
             A->gainCup();
             ++totalActiveCups;
-            o << "You found a Roll Up the Rim Cup!" << endl;
+            o << "Nevermind, you found a Roll Up the Rim Cup!" << endl;
             return "";
         }
         string remaining;
@@ -232,6 +265,17 @@ string Game::parseMsg(ostream &o, string msg) {
         o << (roll1 + roll2) << "*" << mult << " = $" << pay << endl;
         string message = "payment " + nameA + " " + nameB + " " + to_string(pay);
         return parseMsg(o, message);
+    }
+    if (command == "cup") {
+        Player &A = getCurrentPlayer();
+        bool success = A.useCup();
+        if (success) {
+            A.updateTimsStatus(false);
+            o << A.getName() << " used a cup for a free coffee." << endl;
+        } else {
+            o << "You don't have a cup!" << endl;
+        }
+        return "";
     }
     return ss.str();
 }
@@ -262,6 +306,15 @@ Player *Game::findPlayer(const string &s) {
         if ((*it).getName() == s) return &*it;
     }
     return nullptr;
+}
+
+int Game::findTilePos(string tilename) {
+    for (size_t i = 0; i < tiles.size(); ++i) {
+        if (tiles[i]->getName() == tilename) {
+            return i;
+        }
+    }
+    throw invalid_argument("tilename doesn't exist");
 }
 
 void Game::save(const string &filename) {
@@ -354,6 +407,14 @@ const CyclicList<Player> &Game::getStatePlayers() {
 
 const vector<unique_ptr<Tile>> &Game::getStateTiles() {
     return tiles;
+}
+
+void Game::buyCoffee(ostream &o) {
+    Player &A = getCurrentPlayer();
+    o << A.getName() << " waited enough and bought coffee." << endl;
+    A.updateTimsStatus(false);
+    TimsLine *tl = dynamic_cast<TimsLine*>(tiles[A.getPosition()].get());
+    parseMsg(o, "payment " + A.getName() + " Bank " + to_string(tl->getCoffeeCost()));
 }
 
 // note: we are currently hardcoding the positions, but we can worry about fixing that later

@@ -73,6 +73,10 @@ bool Player::getTimswaiting() const {
     return timsWaiting;
 }
 
+int Player::incrementTims() {
+    return ++waitCount;
+}
+
 int Player::getWaitcount() const {
     return waitCount;
 }
@@ -172,8 +176,8 @@ void Player::moveTo(int pos) {
     position = pos;
 }
 bool Player::useCup() {
-    if (this->timsCups > 0) {
-        --this->timsCups;
+    if (timsCups > 0) {
+        --timsCups;
         return true;
     }
     return false;
@@ -183,10 +187,10 @@ void Player::gainCup() {
 }
 void Player::updateTimsStatus(bool waiting) {
     // update timsWaiting when entering/leaving the Tims line
-    this -> timsWaiting = waiting;
-    // when entering, set timer to 3
+    timsWaiting = waiting;
+    // when entering, set waitCount to 0 to
     if (waiting) {
-        this -> waitCount = 3;
+        waitCount = 0;
     }
 }
 

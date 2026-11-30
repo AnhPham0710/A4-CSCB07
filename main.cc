@@ -38,10 +38,21 @@ int main(int argc, char ** argv) {
             // update the board and print
             game->notifyObservers();
             display.draw(cout);
+            if (currentp->getTimswaiting()) {
+                cout << "You are currently stuck at Tim's. You have been here for " << currentp->getWaitcount() << " turns." << endl;
+                cout << "Note, you have " << currentp->getTimsCup() << " cups available. Type <cup> to use a cup and get out of the line." << endl;
+                cout << "You can also type <pay> to buy a coffee and leave." << endl << endl;
+            }
             cout << "Please enter valid command, '" << currentp -> getName() <<"' : ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
                 return 0;
+            }
+            else if (cmd == "cup" && currentp->getTimswaiting()) {
+                game->parseMsg(cout, "cup"); //TODO: incomplete
+            }
+            else if (cmd == "pay" && currentp->getTimswaiting()) {
+                game->buyCoffee(cout);
             }
             else if (cmd == "roll" ){
                 if (game->getCanEndTurn()) {
@@ -55,16 +66,17 @@ int main(int argc, char ** argv) {
                     stringstream ss(line);
                     ss >> roll1 >> roll2;
                 }
+                if (++count >= 3 && roll1 == roll2) {
+                    game->setCanEndTurn(true);
+                    cout << currentp->getName() << " has been up for too long. They *need* coffee." << endl;
+                    int timsPos = game->findTilePos("Tim's Line");
+                    game->parseMsg(cout, "move_to " + currentp->getName() + " " + to_string(timsPos));
+                    continue;
+                }
                 string msg = game->diceAction(cout, roll1, roll2);
                 parseMsg(msg, currentp);
-                ++count;
-                if (count >= 3) {
-                    game->setCanEndTurn(true);
-                    cout << "temp jail " << game->getCanEndTurn() << endl;
-                    continue; //placeholder for move to jail
-                }
             }
-            else if (cmd == "next") { //current player declearing the end of their turn
+            else if (cmd == "next") { //current player declaring the end of their turn
                 if (game->getCanEndTurn()) {
                     game->nextPlayer();
                     count = 0;
@@ -160,7 +172,6 @@ int main(int argc, char ** argv) {
                 cout << *currentp << endl;
             }
             else if (cmd == "all"){ //displays the assets of every player
-                // TODO: this currently only displays assets of current player
                 const CyclicList<Player> &playerList = game->getStatePlayers();
                 auto it = playerList.begin();
                 for (int i = 0; i < playerList.size(); ++i, ++it) {
@@ -174,6 +185,7 @@ int main(int argc, char ** argv) {
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;
+                cin.ignore(9999, '\n');
             }
         }
     }

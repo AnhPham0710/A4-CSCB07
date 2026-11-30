@@ -4,7 +4,7 @@ Osap::Osap(int position, int grant)
           : Tile{position, "Osap"}, osapGrant{grant} {}
 
 string Osap::onLandMessage(string player) {
-    return player + "landed on the Osap tile!";
+    return player + " landed on the Osap tile!";
 }
 
 string Osap::landed(string player) {

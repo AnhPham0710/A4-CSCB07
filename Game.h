@@ -63,6 +63,7 @@ class Game: public Subject {
         // to use when a player gets sent to tims
         void setCanEndTurn(bool canEndTurn);
         Player* findPlayer(const string &s);
+        int findTilePos(string tilename);
         void save(const string &filename);
         const CyclicList<Player> &getStatePlayers();
         const vector<unique_ptr<Tile>> &getStateTiles();
@@ -72,6 +73,7 @@ class Game: public Subject {
         bool checkOwnership(Player *p, const string &prop);
         bool canMortgage(const string &prop);
         bool canUnmortgage(const string &prop);
+        void buyCoffee(ostream &o);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );

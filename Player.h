@@ -35,6 +35,7 @@ public:
     int getPosition() const ;
     int getTimsCup() const ;
     bool getTimswaiting() const ;
+    int incrementTims();
     int getWaitcount() const ;
     const vector<Property*> &getProperties() const;
     void changeMoney(int money);
