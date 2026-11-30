@@ -97,7 +97,7 @@ int Game::movePlayer(ostream &o, Player &A, int dist) {
     int prevPos = A.getState();
     A.moveForward(dist);
     int newPos = A.getState();
-    if (newPos < prevPos) { // crossed OSAP (0).
+    if ((dist > 0 && newPos < prevPos) || (dist < 0 && newPos > prevPos)) { // crossed OSAP (0).
         // we assume osap is always 0
         Osap* osaptile = static_cast<Osap*>(tiles[0].get());
         A.changeMoney(osaptile->getGrant());
@@ -128,6 +128,20 @@ string Game::parseMsg(ostream &o, string msg) {
         ss >> nameA >> nameB >> money;
         Player *A = findPlayer(nameA);
         Player *B = findPlayer(nameB);
+        if (A == nullptr) {
+            if (nameA == "Bank") {
+                A = &bank;
+            } else {
+                throw logic_error("An inexistent player (" + nameA + ") was asked to pay money");
+            }
+        }
+        if (B == nullptr) {
+            if (nameB == "Bank") {
+                B = &bank;
+            } else {
+                throw logic_error("An inexistent player (" + nameB + ") was paid");
+            }
+        }
         o << nameA << " paid " << nameB << " $" << money << endl;
         A->giveMoney(money, B);
         return "";
@@ -180,19 +194,12 @@ bool Game::getCanEndTurn(){
 
 
 Player* Game::findPlayer(const string &s) {
-    Player *anchor = &(playerlist.getCurrent());
-    playerlist.advance();
+    int i = 0;
     Player *cur = &(playerlist.getCurrent());
-    Player *target = nullptr;
-    while (cur != anchor) {
-        if (cur->getName() == s) {
-            target = cur;
-        }
-        playerlist.advance();
-        cur = &(playerlist.getCurrent());
+    for (auto it = playerlist.begin(); i < playerlist.size(); ++i, ++it) {
+        if (cur->getName() == s) return cur;
     }
-
-    return target;
+    return nullptr;
 }
 
 void Game::save(const string &filename) {
@@ -216,7 +223,7 @@ void Game::save(const string &filename) {
             }
             else {
                 string timsline = to_string(currentp->getWaitcount());
-                myFile << " " << '1' << " " << timsline << endl;  
+                myFile << " " << '1' << " " << timsline << endl;
             }
         }
         else {
@@ -234,7 +241,7 @@ void Game::save(const string &filename) {
             improvements = to_string(p->getImprovementCount());
             myFile << tname << " " << owner << " " << improvements << endl;
         }
-        
+
     }
 
 }

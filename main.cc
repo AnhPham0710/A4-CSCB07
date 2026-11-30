@@ -4,6 +4,7 @@
 #include "BoardDisplay.h"
 
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <fstream>
 #include <memory>
@@ -11,48 +12,22 @@
 
 using namespace std;
 unique_ptr<Game> game;
+bool load = false;
+bool testmode = false;
+
+// forward declare some functions
+void parseArgs(int argc, char **argv);
+void newGame();
 
 int main(int argc, char ** argv) {
     // Game takes CyclicList with unique_ptr, so make Game unique_ptr as well
-    if (argc == 3){
-        string load = argv[1];
-        if (load == "-load"){
-            game = make_unique<Game>();
-            ifstream infile{ argv[2] };
-            infile >> *game;
-        }
-    }
-    else {
-        int numPlayers;
-        cout << "Enter the number of players: ";
-        while (!(cin >> numPlayers) || numPlayers <= 0){
-            cin.clear();
-            cin.ignore();
-            cout << "Please enter a valid number of players: ";
-        }
-        CyclicList<Player> playerList;
-        for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
-            string playerName;
-            char character;
-            cout << "Enter your player name: ";
-            cin >> playerName;
-            cout << "Choose your character: ";
-            cin >> character;
-            // TODO: character is not unique, so players could pick duplicates (maybe not a pressing fix?)
-            unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
-            playerList.add(std::move(p));
-        }
+    parseArgs(argc, argv);
+    if (!load) newGame();
 
-        //default vector of tiles
-        vector<unique_ptr<Tile>> tiles = makeBoard();
-        // moving controller to first player
-        playerList.advance();
-
-        game = make_unique<Game>(std::move(playerList), std::move(tiles));
-    }
     BoardDisplay display{game.get(), {}};
     while(!(game->getGameOver())){
         string cmd;
+        int count = 0;
         bool turn = true;
         while (turn){
             Player *currentp = &(game->getCurrentPlayer());
@@ -65,23 +40,30 @@ int main(int argc, char ** argv) {
                 return 0;
             }
             else if (cmd == "roll" ){
-                int count = 0;
-                if (game->getCanEndTurn() == false){ // need to fix
-                    if (count < 3){  //if doubles is rolled 3 times, move to jail
-                        string msg = game->diceAction(cout);
-                        // TODO: parse messages at this level too
-                        ++count;
-                    }
-                    else {
-                        continue; //placeholder for move to jail
-                    }
-                } else {
+                if (game->getCanEndTurn()) {
                     cout << "You have already rolled for this turn" << endl;
+                    continue;
+                }
+                if (count < 3){  //if doubles is rolled 3 times, move to jail
+                    int roll1 = 0, roll2 = 0;
+                    if (testmode) {
+                        string line;
+                        getline(cin, line);
+                        stringstream ss(line);
+                        ss >> roll1 >> roll2;
+                    }
+                    string msg = game->diceAction(cout, roll1, roll2);
+                    // TODO: parse messages at this level too
+                    ++count;
+                }
+                else {
+                    continue; //placeholder for move to jail
                 }
             }
             else if (cmd == "next") { //current player declearing the end of their turn
                 if (game->getCanEndTurn()) {
                     game->nextPlayer();
+                    count = 0;
                     break;
                 }
                 else {
@@ -155,3 +137,47 @@ int main(int argc, char ** argv) {
     cout << game->getCurrentPlayer() << " wins!" << endl;
 }
 
+void parseArgs(int argc, char **argv) {
+    vector<string> args(argv, argv+argc);
+    int idx = 1;
+    while (idx < argc) {
+        string tag = args[idx++];
+        if (tag == "-load"){
+            game = make_unique<Game>();
+            ifstream infile{ args[idx++] };
+            infile >> *game;
+            load = true;
+        } else if (tag == "-testing") {
+            testmode = true;
+        }
+    }
+}
+
+void newGame() {
+    int numPlayers;
+    cout << "Enter the number of players: ";
+    while (!(cin >> numPlayers) || numPlayers <= 0){
+        cin.clear();
+        cin.ignore(9999, '\n');
+        cout << "Please enter a valid number of players: ";
+    }
+    CyclicList<Player> playerList;
+    for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
+        string playerName;
+        char character;
+        cout << "Enter your player name: ";
+        cin >> playerName;
+        cout << "Choose your character: ";
+        cin >> character;
+        // TODO: character is not unique, so players could pick duplicates (maybe not a pressing fix?)
+        unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
+        playerList.add(std::move(p));
+    }
+
+    //default vector of tiles
+    vector<unique_ptr<Tile>> tiles = makeBoard();
+    // moving controller to first player
+    playerList.advance();
+
+    game = make_unique<Game>(std::move(playerList), std::move(tiles));
+}

@@ -142,7 +142,7 @@ int Player::getState() {
 }
 void Player::moveForward(const int distance) {
     // take position mod 40 since the size of the board is 40 tiles
-    this -> position = (this -> position + distance) % 40;
+    position = (((position + distance) % 40) + 40) % 40;
 }
 void Player::moveTo(int pos) {
     position = pos;
