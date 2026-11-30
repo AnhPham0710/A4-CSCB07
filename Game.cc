@@ -279,20 +279,35 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             in >> stimsCups;
             in >> smoney;
             in >> sposition;
-
-            bool inTims = false;
-            string stimsTime;
-            if (sposition == "10") {
-                // at tims
-                in >> inTims;
-                in >> stimsTime;
-                if (stoi(stimsTime) < 0 || stoi(stimsTime) > 2) {
-                    throw runtime_error("error reading number of turns in tims");
-                }
-            }
             int money = stoi(smoney);
             int timsCups = stoi(stimsCups);
+            int position = stoi(sposition);
             totalActiveCups += timsCups;
+            
+            string sinTims;
+            string stimsTime;
+            if (position == 10) {
+                // at tims
+                
+                in >> sinTims;
+                int inTims = stoi(sinTims);
+                if (inTims == 1){
+                    in >> stimsTime;
+                    if (stoi(stimsTime) < 0 || stoi(stimsTime) > 2) {
+                    throw runtime_error("error reading number of turns in tims");
+                    }
+                    // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, position, true, stoi(stimsTime));
+                    // list.add(std::move(p));
+                }
+                else if (inTims == 0){
+                    // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, position);
+                    // list.add(std::move(p));
+                }
+                else {
+                    throw runtime_error("Wrong Format");
+                }
+            }
+            
             // I broke this, sorry
             // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, stoi(sposition));
             // list.add(std::move(p));
