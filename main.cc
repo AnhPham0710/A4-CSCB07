@@ -10,10 +10,10 @@
 
 
 using namespace std;
+unique_ptr<Game> game;
 
 int main(int argc, char ** argv) {
     // Game takes CyclicList with unique_ptr, so make Game unique_ptr as well
-    unique_ptr<Game> game;
     if (argc == 3){
         string load = argv[1];
         if (load == "-load"){
@@ -38,6 +38,7 @@ int main(int argc, char ** argv) {
             cin >> playerName;
             cout << "Choose your character: ";
             cin >> character;
+            // TODO: character is not unique, so players could pick duplicates (maybe not a pressing fix?)
             unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
             playerList.add(std::move(p));
         }
@@ -58,7 +59,7 @@ int main(int argc, char ** argv) {
             // update the board and print
             game->notifyObservers();
             display.draw(cout);
-            cout << "Please enter valid command '" << currentp -> getName() <<"' : ";
+            cout << "Please enter valid command, '" << currentp -> getName() <<"' : ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
                 return 0;
@@ -89,6 +90,9 @@ int main(int argc, char ** argv) {
             }
 
             else if (cmd == "trade") { //current player initiates a trade
+                // TODO: trade currently does not ask for target player to confirm, fix it
+                // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
+                //       maybe hold off on paying the target until debts are cleared?
                 string receiver;
                 string give;
                 string receive;
@@ -107,17 +111,20 @@ int main(int argc, char ** argv) {
             }
 
             else if (cmd == "improve"){
+                // TODO: improve does nothing right now
                 string property;
                 string choice;
                 cin >> property;
                 cin >> choice;
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
+                // TODO: mortaging is free right now
                 string sproperty;
                 cin >> sproperty;
                 currentp->mortgage(sproperty);
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
+                // TODO: unmortgaging is free right now
                 string sproperty;
                 cin >> sproperty;
                 currentp->unmortgage(sproperty);
@@ -131,6 +138,7 @@ int main(int argc, char ** argv) {
                 cout << *currentp << endl;
             }
             else if (cmd == "all"){ //displays the assets of every player
+                // TODO: this currently only displays assets of current player
                 cout << *currentp << endl;
             }
             else if (cmd == "save"){ //saves current game into a text file
