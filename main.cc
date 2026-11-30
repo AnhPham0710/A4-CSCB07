@@ -122,7 +122,11 @@ int main(int argc, char ** argv) {
             }
             else if (cmd == "all"){ //displays the assets of every player
                 // TODO: this currently only displays assets of current player
-                cout << *currentp << endl;
+                const CyclicList<Player> &playerList = game->getStatePlayers();
+                auto it = playerList.begin();
+                for (int i = 0; i < playerList.size(); ++i, ++it) {
+                    cout << *it;
+                }
             }
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
