@@ -31,7 +31,7 @@ string ArtsAdmin::landed(string player) {
 
     // now regular behaviour
     rand = uniform(0, 1);
-    for (int i = 0; i < probabilities.size(); ++i) {
+    for (size_t i = 0; i < probabilities.size(); ++i) {
         if (rand >= probabilities[i]) {
             rand -= probabilities[i];
         } else {
