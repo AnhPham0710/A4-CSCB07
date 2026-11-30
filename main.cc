@@ -24,7 +24,6 @@ void parseMsg(string msg, Player *cur);
 void auction(Property *prop);
 
 int main(int argc, char ** argv) {
-    // Game takes CyclicList with unique_ptr, so make Game unique_ptr as well
     parseArgs(argc, argv);
     if (!load) newGame();
 
@@ -49,7 +48,7 @@ int main(int argc, char ** argv) {
                 return 0;
             }
             else if (cmd == "cup" && currentp->getTimswaiting()) {
-                game->parseMsg(cout, "cup"); //TODO: incomplete
+                game->parseMsg(cout, "cup");
             }
             else if (cmd == "pay" && currentp->getTimswaiting()) {
                 game->buyCoffee(cout);
@@ -103,7 +102,7 @@ int main(int argc, char ** argv) {
                 cin >> give;
                 cout << "Choose property/amount of money to trade from " << receiver << "'s possession: ";
                 cin >> receive;
-                
+
                 // confirm acceptance of trade request
                 char response;
                 cout << "Player '" << receiver << "', please confirm acceptance of the trade request. (y/n)";
@@ -126,7 +125,7 @@ int main(int argc, char ** argv) {
                 cin >> choice;
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
-                // TODO: mortgage doesnt give money. parseMsg doesnt have payment branch
+                // TODO: mortgage doesn't work on residences and athletic facilities
                 cout << "Choose a property to mortgage: ";
                 string sproperty;
                 cin >> sproperty;
@@ -136,7 +135,7 @@ int main(int argc, char ** argv) {
                         cout << sproperty << " cannot be mortgaged" << endl;
                     }
                     else {
-                        parseMsg(currentp->mortgage(sproperty), currentp);
+                        game->parseMsg(cout, currentp->mortgage(sproperty));
                         cout << "you have mortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -145,7 +144,7 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
-                // TODO: mortgage doesnt take money. parseMsg doesnt have payment branch
+                // TODO: unmortgage doesnt work on residences and athletic buildings
                 cout << "Choose a property to unmortgage: ";
                 string sproperty;
                 cin >> sproperty;
@@ -155,7 +154,7 @@ int main(int argc, char ** argv) {
                         cout << sproperty << " cannot be mortgaged" << endl;
                     }
                     else {
-                        parseMsg(currentp->unmortgage(sproperty), currentp);
+                        game->parseMsg(cout, currentp->unmortgage(sproperty));
                         cout << "you have unmortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -221,11 +220,30 @@ void newGame() {
     for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
         string playerName;
         char character;
-        cout << "Enter your player name: ";
+        cout << "Player " << i+1 << ", enter your player name: ";
         cin >> playerName;
         cout << "Choose your character: ";
         cin >> character;
-        // TODO: character is not unique, so players could pick duplicates (maybe not a pressing fix?)
+        bool isDuplicate = false;
+        do {
+            isDuplicate = false;
+            if (playerList.size() == 0) break;
+            int j = 0;
+            for (auto it = playerList.begin(); j < playerList.size(); ++j, ++it) {
+                if ((*it).getName() == playerName) {
+                    cout << "Name already chosen." << endl;
+                    cout << "Player " << i+1 << ", enter your player name: ";
+                    cin >> playerName;
+                    isDuplicate = true;
+                }
+                if ((*it).getChar() == character) {
+                    cout << "Character already chosen." << endl;
+                    cout << "Choose your character: ";
+                    cin >> character;
+                    isDuplicate = true;
+                }
+            }
+        } while (isDuplicate);
         unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
         playerList.add(std::move(p));
     }

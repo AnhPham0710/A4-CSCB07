@@ -148,7 +148,6 @@ void CyclicList<T>::retreat() {
 
 template<typename T>
 int CyclicList<T>::size() const {
-    if (length == 0) throw logic_error("Must call add() once on a default-initialized CyclicList.");
     return length;
 }
 

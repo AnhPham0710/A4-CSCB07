@@ -470,7 +470,6 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             }
 
             else {
-            // I broke this, sorry
                 unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, stoi(sposition));
                 list.add(std::move(p));
             }
