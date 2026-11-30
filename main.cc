@@ -79,6 +79,10 @@ int main(int argc, char ** argv) {
                 // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
                 //       maybe hold off on paying the target until debts are cleared?
                 string receiver;
+                Player *receiverp = game->findPlayer(receiver);
+                if (receiverp == nullptr){
+                    cout << "The player you are trying to trade with does not exist." << endl;
+                }
                 string give;
                 string receive;
                 cout << "Choose player to trade with: ";
@@ -87,10 +91,6 @@ int main(int argc, char ** argv) {
                 cin >> give;
                 cout << "Choose property/amount of money to trade from " << receiver << "'s possession: ";
                 cin >> receive;
-                Player *receiverp = game->findPlayer(receiver);
-                if (receiverp == nullptr){
-                    cout << "The player you are trying to trade with does not exist." << endl;
-                }
                 else {
                     // confirm acceptance of trade request
                     char response;
