@@ -23,27 +23,28 @@ does mortagage work?
 - player receiving a mortagaged property must pay a fee
 
 quickly check residence & athletic facility functionality
+(tested)
 
 check behaviour of non-ownable properties
-- does passing osap give 200$? (implemented)
-- do you get stuck in tims line if just visiting
-- does doubles get you out of a tims line
-- does paying get you out of a tims line
-- does reaching 3 turns force you to pay
-- does go-to-tims get you stuck at tims
-- does go-to-tims give you 200$ when passing through osap? (it shouldn't)
-- does tuition's 10% worth properly
+- does passing osap give 200$? (tested)
+- do you get stuck in tims line if just visiting (tested)
+- does doubles get you out of a tims line (tested)
+- does paying get you out of a tims line (tested)
+- does reaching 3 turns force you to pay (tested)
+- does go-to-tims get you stuck at tims (tested)
+- does go-to-tims give you 200$ when passing through osap? (it shouldn't) (tested)
+- does tuition's 10% worth properly (tested)
 - test SL and AA somehow... (implemented)
 
 check tims cup
-- can you obtain them from AA or SL (implemented)
-- does using it get you out of tims line without paying
-- is there ever more than 4 cups active? (there shouldnt) (imeplemented)
+- can you obtain them from AA or SL (implemented) (tested)
+- does using it get you out of tims line without paying (tested)
+- is there ever more than 4 cups active? (there shouldnt) (tested)
 
 check commands & extra arguments
 -load (impleemtned)
 -testing (tested)
-roll
+roll (tested)
 - does three doubles send you to tims line
 next (implemented)
 trade
