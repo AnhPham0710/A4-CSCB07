@@ -34,29 +34,71 @@ Game::Game(CyclicList<Player> playerlist,
 
 Game::~Game() {}
 
-void Game::bankruptcy(Player *player) {
-    Player *anchor = &(playerlist.getCurrent());
-    // checking if the current player is the bankrupt one
-    if (anchor == player) {
-        playerlist.deleteCurrent();
+// helper to find bank or other players
+Player *Game::resolvePlayer(const string &name) {
+    if (name == "Bank") {
+        return &bank;
     }
-    // cycling through rest of the list to get rid of the bankrupt player
-    else {
-        playerlist.advance();
-        Player *cur = &(playerlist.getCurrent());
-        while (cur != anchor) {
-            if (cur == player) {
-                playerlist.deleteCurrent();
-            }
-            else {
-                playerlist.advance();
-            }
-            cur = &(playerlist.getCurrent());
+    return findPlayer(name);
+}
+
+void Game::bankrupt(ostream &out) {
+    if (!debt) throw logic_error("You can only declare bankruptcy when you owe more than you have.");
+    
+    // copy temp version of debt to be destroyed when out of scope and reset the original
+    DebtContract d = *debt;
+    debt.reset();
+
+    Player &debtor = *resolvePlayer(d.debtor);
+    Player &creditor = *resolvePlayer(d.creditor);
+
+    // sell all improvements at half price that will goes to the creditor
+    for (Property *p : debtor.getProperties()) {
+        if (auto *cb = dynamic_cast<CampusBuilding*>(p); cb && cb->getImprovementCount() > 0) {
+            string r = cb->updateImprovementCount(0);            // "payment Bank <owner> <refund>"
+            int refund = stoi(r.substr(r.rfind(' ') + 1));
+            debtor.changeMoney(refund);
+            out << "Improvements on " << cb -> getName() << " sold for $" << refund << "." << endl;
         }
     }
-    if (playerlist.size() == 1) {
-        gameOver = true;
+
+    // all the money owned is transferred
+    creditor.changeMoney(debtor.getMoney());
+
+    // remove tims cup owned from the play
+    int cups = debtor.getTimsCup();
+    totalActiveCups -= cups;
+
+    // transfer properties
+    vector<Property*> props = debtor.getProperties();
+    for (Property *p : props) {
+        bool mortgaged = (p -> getImprovementCount() == -1);
+        debtor.loseProperty(p);
+        creditor.receiveProperty(p);
+        p->assignOwner(creditor.getName());
+
+        // creditor pays 10% now to keep it mortgaged
+        if (&creditor == &bank && mortgaged) {
+            p -> unmortgage();
+        }
+        else if (mortgaged) {
+            int fee = static_cast<int>(p -> getPrice() * 0.1);
+            creditor.giveMoney(fee, &bank);
+            out << d.creditor << " paid $" << fee << " to keep " << p->getName() << " mortgaged." << endl;
+        }
     }
+
+    playerlist.deleteCurrent();
+    canEndTurn = false;
+    doubles = 0;
+    if (playerlist.size() == 1) gameOver = true;
+    notifyObservers();
+
+    out << "The player [" << d.debtor << "] is now removed from the game." << endl;
+}
+
+void Game::setDebtContract(const string &debtor, const string &creditor, int amount) {
+    debt = DebtContract{debtor, creditor, amount};
 }
 
 void Game::nextPlayer(){
@@ -193,11 +235,10 @@ bool Game::getCanEndTurn(){
 }
 
 
-Player* Game::findPlayer(const string &s) {
-    int i = 0;
-    Player *cur = &(playerlist.getCurrent());
-    for (auto it = playerlist.begin(); i < playerlist.size(); ++i, ++it) {
-        if (cur->getName() == s) return cur;
+Player *Game::findPlayer(const string &s) {
+    auto it = playerlist.begin();
+    for (int i = 0; i < playerlist.size(); ++i, ++it) {
+        if ((*it).getName() == s) return &*it;
     }
     return nullptr;
 }

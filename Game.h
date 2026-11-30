@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include <vector>
+#include <optional>
 #include "Tile.h"
 #include "Player.h"
 #include "CyclicList.h"
@@ -16,6 +17,14 @@ class Game: public Subject {
     bool canEndTurn;
     bool gameOver;
 
+    struct DebtContract {
+        string debtor;
+        string creditor;
+        int amount;
+    };
+    // only one debt may exist at a time. Cant continue without resolving via payment or bankruptcy
+    optional<DebtContract> debt;
+
     // executes all the actions that would occur upon landing.
     // returns messages that must be handled in main
     string parseLand(ostream &o, int pos);
@@ -23,6 +32,8 @@ class Game: public Subject {
     // but does handle handing out osap.
     // returns new position
     int movePlayer(ostream &o, Player &A, int dist);
+    Player *resolvePlayer(const string &name);
+    void setDebtContract(const string &debtor, const string &creditor, int amount);
     public:
         Game(
             int totalActiveCups = 0,
@@ -38,8 +49,8 @@ class Game: public Subject {
              bool gameOver = false);
         ~Game();
 
-        // removes player. Make sure player has finished all transactions first
-        void bankruptcy(Player *player);
+        // removes current player. Make sure player has finished all transactions first
+        void bankrupt(ostream &out);
         // throws a runtime_error if player did not throw dice yet
         void nextPlayer();
         int getTotalCups();

@@ -113,8 +113,7 @@ int main(int argc, char ** argv) {
                 currentp->unmortgage(sproperty);
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
-                game->bankruptcy(currentp);
-                game->nextPlayer();
+                game->bankrupt(cout);
                 break;
             }
             else if (cmd == "asset"){ //curent player displays their assets
