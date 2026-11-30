@@ -79,30 +79,29 @@ int main(int argc, char ** argv) {
                 // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
                 //       maybe hold off on paying the target until debts are cleared?
                 string receiver;
-                Player *receiverp = game->findPlayer(receiver);
-                if (receiverp == nullptr){
-                    cout << "The player you are trying to trade with does not exist." << endl;
-                }
                 string give;
                 string receive;
                 cout << "Choose player to trade with: ";
                 cin >> receiver;
+                Player *receiverp = game->findPlayer(receiver);
+                if (receiverp == nullptr){
+                    cout << "The player you are trying to trade with does not exist." << endl;
+                }
                 cout << "Choose property/amount of money to trade from your possession, '" << currentp -> getName() << "': ";
                 cin >> give;
                 cout << "Choose property/amount of money to trade from " << receiver << "'s possession: ";
                 cin >> receive;
+                
+                // confirm acceptance of trade request
+                char response;
+                cout << "Player '" << receiver << "', please confirm acceptance of the trade request. (y/n)";
+                cin >> response;
+                if (response == 'y') {
+                    currentp->trade(receiverp, give, receive);
+                    cout << "You have successfully traded with " << receiver << endl;
+                }
                 else {
-                    // confirm acceptance of trade request
-                    char response;
-                    cout << "Player '" << receiver << "', please confirm acceptance of the trade request. (y/n)";
-                    cin >> response;
-                    if (response == 'y') {
-                        currentp->trade(receiverp, give, receive);
-                        cout << "You have successfully traded with " << receiver << endl;
-                    }
-                    else {
-                        cout << "Player '" << receiver << "' denied the request" << endl;
-                    }
+                    cout << "Player '" << receiver << "' denied the request" << endl;
                 }
 
             }
