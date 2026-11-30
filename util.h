@@ -5,6 +5,7 @@
 #include <vector>
 #include "Tile.h"
 
+inline constexpr int MAX_TIM_CUP_AMOUNT = 4;
 inline constexpr double TIMS_CUP_CHANCE = 0.01;
 inline constexpr double MORTGAGE_RATE = 0.5;
 inline constexpr double UNMORTGAGE_TAX = 0.1;

@@ -48,7 +48,9 @@ public:
     void trade(Player *receiver, const std::string &give, const std::string &receive);
     int getState();
     void moveForward(int distance);
+    void moveTo(int pos);
     bool useCup();
+    void gainCup();
     void updateTimsStatus(bool waiting);
     void mortgage(const string &sproperty);
     void unmortgage(const string &sproperty);

@@ -3,8 +3,8 @@ does game end when only 1 player remain (implemented)
 does landing on campus buildings work?
 - pay the bank if building is not owned
 - auction is an option
-- pay other player if building is owned (does price match)
-- do not pay self if building is owned by self
+- pay other player if building is owned (does price match) (implemented)
+- do not pay self if building is owned by self (implemented)
 
 does auction work?
 
@@ -33,19 +33,19 @@ check behaviour of non-ownable properties
 - does go-to-tims get you stuck at tims
 - does go-to-tims give you 200$ when passing through osap? (it shouldn't)
 - does tuition's 10% worth properly
-- test SL and AA somehow...
+- test SL and AA somehow... (implemented)
 
 check tims cup
-- can you obtain them from AA or SL
+- can you obtain them from AA or SL (implemented)
 - does using it get you out of tims line without paying
-- is there ever more than 4 cups active? (there shouldnt)
+- is there ever more than 4 cups active? (there shouldnt) (imeplemented)
 
 check commands & extra arguments
--load
+-load (impleemtned)
 -test
 roll
 - does three doubles send you to tims line
-next
+next (implemented)
 trade
 - autoreject if give/receive is not owned
 - autoreject if give/receive is part of a monopoly with improvements

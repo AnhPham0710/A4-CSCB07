@@ -144,12 +144,18 @@ void Player::moveForward(const int distance) {
     // take position mod 40 since the size of the board is 40 tiles
     this -> position = (this -> position + distance) % 40;
 }
+void Player::moveTo(int pos) {
+    position = pos;
+}
 bool Player::useCup() {
     if (this->timsCups > 0) {
         --this->timsCups;
         return true;
     }
     return false;
+}
+void Player::gainCup() {
+    ++timsCups;
 }
 void Player::updateTimsStatus(bool waiting) {
     // update timsWaiting when entering/leaving the Tims line

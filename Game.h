@@ -15,6 +15,17 @@ class Game: public Subject {
     int doubles;
     bool canEndTurn;
     bool gameOver;
+
+    // parses the msg, consuming items it can deal with.
+    // returns messages that must be handled in main
+    string parseMsg(ostream &o, string msg);
+    // executes all the actions that would occur upon landing.
+    // returns messages that must be handled in main
+    string parseLand(ostream &o, int pos);
+    // moves the player, does not handle what happens on land,
+    // but does handle handing out osap.
+    // returns new position
+    int movePlayer(ostream &o, Player &A, int dist);
     public:
         Game(
             int totalActiveCups = 0,
@@ -36,7 +47,9 @@ class Game: public Subject {
         void nextPlayer();
         int getTotalCups();
         void setTotalCups(int newCount);
-        void rollDice();
+        // rolls the dice for player, prints the on-land message,
+        // and returns "commands" that main needs to parse
+        string diceAction(ostream &o, int roll1 = 0, int roll2 = 0);
         Player &getCurrentPlayer();
         bool getGameOver();
         bool getCanEndTurn();

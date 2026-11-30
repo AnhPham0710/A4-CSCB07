@@ -62,17 +62,20 @@ int main(int argc, char ** argv) {
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
                 return 0;
-            } 
+            }
             else if (cmd == "roll" ){
                 int count = 0;
                 if (game->getCanEndTurn() == false){ // need to fix
                     if (count < 3){  //if doubles is rolled 3 times, move to jail
-                        game->rollDice();
+                        string msg = game->diceAction(cout);
+                        // TODO: parse messages at this level too
                         ++count;
                     }
                     else {
                         continue; //placeholder for move to jail
                     }
+                } else {
+                    cout << "You have already rolled for this turn" << endl;
                 }
             }
             else if (cmd == "next") { //current player declearing the end of their turn

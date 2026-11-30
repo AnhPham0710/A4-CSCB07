@@ -74,30 +74,94 @@ void Game::setTotalCups(int newCount) {
     totalActiveCups = newCount;
 }
 
-void Game::rollDice() {
+string Game::diceAction(ostream &o, int roll1, int roll2) {
     int die1 = diceRoll();
     int die2 = diceRoll();
+    if (roll1 > 0 && roll2 > 0) {
+        die1 = roll1;
+        die2 = roll2;
+    }
     if (die1 == die2) {
         canEndTurn = false;
         ++doubles;
     }
     else canEndTurn = true;
+    o << "Rolled a " << die1 << " and " << die2 << "!" << endl;
 
-    int prevPos = getCurrentPlayer().getState();
-    getCurrentPlayer().moveForward(die1 + die2);
-    int newPos = getCurrentPlayer().getState();
+    int newPos = movePlayer(o, getCurrentPlayer(), die1 + die2);
+
+    return parseLand(o, newPos);
+}
+
+int Game::movePlayer(ostream &o, Player &A, int dist) {
+    int prevPos = A.getState();
+    A.moveForward(dist);
+    int newPos = A.getState();
     if (newPos < prevPos) { // crossed OSAP (0).
         // we assume osap is always 0
         Osap* osaptile = static_cast<Osap*>(tiles[0].get());
-        getCurrentPlayer().changeMoney(osaptile->getGrant());
+        A.changeMoney(osaptile->getGrant());
+        o << "Passed by OSAP and gained $" << osaptile->getGrant() << endl;
     }
-
-    // execute tile.landed(), maybe even get message
-    string landed = tiles[newPos]->landed(getCurrentPlayer().getName());
-
+    return newPos;
 }
 
+string Game::parseLand(ostream &o, int pos) {
+    o << tiles[pos]->onLandMessage(getCurrentPlayer().getName()) << endl;
 
+    string landed = tiles[pos]->landed(getCurrentPlayer().getName());
+    landed = parseMsg(o, landed);
+    return landed;
+}
+
+// can take care of: (anything a player does not have agency over)
+// payment
+// move_to
+// move
+// timscup
+string Game::parseMsg(ostream &o, string msg) {
+    stringstream ss{msg};
+    string command; ss >> command;
+    if (command == "payment") {
+        string nameA, nameB;
+        int money;
+        ss >> nameA >> nameB >> money;
+        Player *A = findPlayer(nameA);
+        Player *B = findPlayer(nameB);
+        o << nameA << " paid " << nameB << " $" << money << endl;
+        A->giveMoney(money, B);
+        return "";
+    }
+    if (command == "move_to") {
+        string nameA;
+        int pos;
+        ss >> nameA >> pos;
+        Player *A = findPlayer(nameA);
+        A->moveTo(pos);
+        o << nameA << " moved to " << tiles[pos]->getName() << endl;
+        return parseLand(o, pos);
+    }
+    if (command == "move") {
+        string nameA;
+        int dist;
+        ss >> nameA >> dist;
+        Player *A = findPlayer(nameA);
+        int newpos = movePlayer(o, *A, dist);
+        return parseLand(o, newpos);
+    }
+    if (command == "timscup") {
+        string nameA;
+        ss >> nameA;
+        Player *A = findPlayer(nameA);
+        if (totalActiveCups < MAX_TIM_CUP_AMOUNT) {
+            A->gainCup();
+            o << "You found a Roll Up the Rim Cup!" << endl;
+            return "";
+        }
+        return parseMsg(o, ss.str());
+    }
+    return command + " " + ss.str();
+}
 
 Player &Game::getCurrentPlayer(){
     return playerlist.getCurrent();
