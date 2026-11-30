@@ -1,5 +1,6 @@
 #include "AthleticFacility.h"
 #include "util.h"
+#include <string>
 
 AthleticFacility::AthleticFacility(int position, int price,
                                    string name,
@@ -17,8 +18,12 @@ string AthleticFacility::landed(string player) {
         return "";
     }
 
-    int rolls = diceRoll() + diceRoll();
+    int roll1 = diceRoll();
+    int roll2 = diceRoll();
 
-    return "payment " + player + " " + getOwner() + " "
-            + to_string(rolls * multipliers[getImprovementCount()]);
+    string msg = "athletic ";
+    msg += to_string(roll1) + " " + to_string(roll2) + " ";
+    msg += to_string(multipliers[getPlayerOwnCount()]) + " ";
+    msg += player + " " + getOwner();
+    return msg;
 }

@@ -214,10 +214,24 @@ string Game::parseMsg(ostream &o, string msg) {
         Player *A = findPlayer(nameA);
         if (totalActiveCups < MAX_TIM_CUP_AMOUNT) {
             A->gainCup();
+            ++totalActiveCups;
             o << "You found a Roll Up the Rim Cup!" << endl;
             return "";
         }
-        return parseMsg(o, ss.str());
+        string remaining;
+        getline(ss, remaining);
+        return parseMsg(o, remaining);
+    }
+    if (command == "athletic") {
+        int roll1, roll2, mult;
+        string nameA, nameB;
+        ss >> roll1 >> roll2 >> mult >> nameA >> nameB;
+        int pay = (roll1 + roll2) * mult;
+        o << nameA << " used the facility, rolling a ";
+        o << roll1 << " and " << roll2 << ", so they must pay ";
+        o << (roll1 + roll2) << "*" << mult << " = $" << pay << endl;
+        string message = "payment " + nameA + " " + nameB + " " + to_string(pay);
+        return parseMsg(o, message);
     }
     return ss.str();
 }
