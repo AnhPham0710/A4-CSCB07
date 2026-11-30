@@ -232,7 +232,7 @@ void Game::save(const string &filename) {
         playerlist.advance();
     }
 
-    for (int j = 0; j < tiles.size(); ++j){
+    for (size_t j = 0; j < tiles.size(); ++j){
         Property *p = dynamic_cast<Property*>(tiles[j].get());
         if(p != nullptr){
             string tname, owner, improvements;
