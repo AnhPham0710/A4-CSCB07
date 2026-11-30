@@ -187,47 +187,47 @@ void newGame() {
     game = make_unique<Game>(std::move(playerList), std::move(tiles));
 }
 
-void parseMsg(string msg, Player *cur) {
-    stringstream ss(msg);
-    string command;
-    ss >> command;
-    if (command == "tuition") {
-        int cash, percent;
-        ss >> cash >> percent;
-        cout << "Would you like to pay (a): $" << cash << ", or (b): ";
-        cout << percent << "% of your total worth? a/b: ";
-        char choice; cin >> choice;
-        while (choice != 'a' && choice != 'b') {
-            cout << "Choose a or b." << endl;
-            cin.ignore(9999, '\n');
-            cin >> choice;
-        }
-        if (choice == 'a') {
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cash));
-        } else {
-            int cost = cur->getWorth() / 100 * percent;
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
-        }
-        return;
-    }
-    if (command == "property") {
-        string ignore;
-        int cost;
-        ss >> ignore >> cost;
-        cout << "Would you like to (a): auction this property, or (b): pay ";
-        cout << cost << " to acquire this property? a/b: ";
-        char choice; cin >> choice;
-        while (choice != 'a' && choice != 'b') {
-            cout << "Choose a or b." << endl;
-            cin.ignore(9999, '\n');
-            cin >> choice;
-        }
-        if (choice == 'a') {
-            auction(game->tiles[cur->getPosition()])
-        } else {
-            int cost = cur->getWorth() / 100 * percent;
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
-        }
-        return;
-    }
-}
+// void parseMsg(string msg, Player *cur) {
+//     stringstream ss(msg);
+//     string command;
+//     ss >> command;
+//     if (command == "tuition") {
+//         int cash, percent;
+//         ss >> cash >> percent;
+//         cout << "Would you like to pay (a): $" << cash << ", or (b): ";
+//         cout << percent << "% of your total worth? a/b: ";
+//         char choice; cin >> choice;
+//         while (choice != 'a' && choice != 'b') {
+//             cout << "Choose a or b." << endl;
+//             cin.ignore(9999, '\n');
+//             cin >> choice;
+//         }
+//         if (choice == 'a') {
+//             game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cash));
+//         } else {
+//             int cost = cur->getWorth() / 100 * percent;
+//             game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
+//         }
+//         return;
+//     }
+//     if (command == "property") {
+//         string ignore;
+//         int cost;
+//         ss >> ignore >> cost;
+//         cout << "Would you like to (a): auction this property, or (b): pay ";
+//         cout << cost << " to acquire this property? a/b: ";
+//         char choice; cin >> choice;
+//         while (choice != 'a' && choice != 'b') {
+//             cout << "Choose a or b." << endl;
+//             cin.ignore(9999, '\n');
+//             cin >> choice;
+//         }
+//         if (choice == 'a') {
+//             auction(game->tiles[cur->getPosition()])
+//         } else {
+//             int cost = cur->getWorth() / 100 * percent;
+//             game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
+//         }
+//         return;
+//     }
+// }
