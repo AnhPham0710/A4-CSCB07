@@ -43,3 +43,7 @@ string CampusBuilding::updateImprovementCount(int newCount) {
     }
     return "payment " + getOwner() + " Bank " + to_string(cost);
 }
+
+int CampusBuilding::getImprovementCost() const {
+    return improvementCost;
+}

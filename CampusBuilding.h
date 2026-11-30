@@ -11,7 +11,7 @@ class CampusBuilding: public Property {
     const int improvementCost;
     vector<int> rent;
 public:
-    // make sure the indices represent ownCount. (i.e. multipliers[0] should be 0) 
+    // make sure the indices represent ownCount. (i.e. multipliers[0] should be 0)
     CampusBuilding(int position, int price,
                    string name, int monopolyThreshold,
                    string monopolyBlock,
@@ -24,7 +24,7 @@ public:
     // returns a payment command
     // be sure to use try{} on this, it throw exceptions
     string updateImprovementCount(int newCount);
-    int getState();
+    int getImprovementCost() const;
 };
 
 #endif

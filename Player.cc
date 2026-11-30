@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "Player.h"
+#include "CampusBuilding.h"
 
 using namespace std;
 
@@ -40,6 +41,22 @@ int Player::getWorth() const {
     int worth = money;
     for (auto p : ownedProperties) {
         worth += p->getValue();
+        if (p->getImprovementCount() > 0) {
+            CampusBuilding *cb = static_cast<CampusBuilding*>(p);
+            worth += cb->getImprovementCount() * cb->getImprovementCost();
+        }
+    }
+    return worth;
+}
+
+int Player::getSaleValue() const {
+    int worth = money;
+    for (auto p : ownedProperties) {
+        worth += p->getValue() - p->getPrice()/2;
+        if (p->getImprovementCount() > 0) {
+            CampusBuilding *cb = static_cast<CampusBuilding*>(p);
+            worth += cb->getImprovementCount() * cb->getImprovementCost()/2;
+        }
     }
     return worth;
 }

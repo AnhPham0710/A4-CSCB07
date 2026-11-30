@@ -31,6 +31,7 @@ public:
     char getChar() const;
     int getMoney() const;
     int getWorth() const;
+    int getSaleValue() const;
     int getPosition() const ;
     int getTimsCup() const ;
     bool getTimswaiting() const ;
