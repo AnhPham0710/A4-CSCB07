@@ -76,7 +76,6 @@ int main(int argc, char ** argv) {
             }
 
             else if (cmd == "trade") { //current player initiates a trade
-                // TODO: trade currently does not ask for target player to confirm, fix it
                 // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
                 //       maybe hold off on paying the target until debts are cleared?
                 string receiver;
@@ -116,18 +115,31 @@ int main(int argc, char ** argv) {
                 cin >> choice;
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
-                // TODO: mortaging is free right now
+                cout << "Choose a property to mortgage: ";
                 string sproperty;
                 cin >> sproperty;
-                currentp->mortgage(sproperty);
+                if (game -> checkOwnership(currentp, sproperty)) {
+                    currentp->mortgage(sproperty);
+                    cout << "you have mortgaged '" << sproperty << "'." << endl;
+                }
+                else {
+                    cout << "You do not own '" << sproperty << "'.";
+                }
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
-                // TODO: unmortgaging is free right now
+                cout << "Choose a property to unmortgage: ";
                 string sproperty;
                 cin >> sproperty;
-                currentp->unmortgage(sproperty);
+                if (game -> checkOwnership(currentp, sproperty)) {
+                    currentp->unmortgage(sproperty);
+                    cout << "you have unmortgaged '" << sproperty << "'." << endl;
+                }
+                else {
+                    cout << "You do not own '" << sproperty << "'.";
+                }
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
+                // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
                 game->bankrupt(cout);
                 break;
             }

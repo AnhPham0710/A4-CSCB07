@@ -308,6 +308,15 @@ void Game::save(const string &filename) {
 
 }
 
+bool Game::checkOwnership(Player *p, const string &prop) {
+    for (auto props : p -> getProperties()) {
+        if (props -> getName() == prop) {
+            return true;
+        }
+    }
+    return false;
+}
+
 
 const CyclicList<Player> &Game::getStatePlayers() {
     return playerlist;
