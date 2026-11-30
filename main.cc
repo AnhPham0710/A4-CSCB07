@@ -115,7 +115,7 @@ int main(int argc, char ** argv) {
                 cin >> choice;
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
-                // TODO: mortgage doesnt give money
+                // TODO: mortgage doesnt give money. parseMsg doesnt have payment branch
                 cout << "Choose a property to mortgage: ";
                 string sproperty;
                 cin >> sproperty;
@@ -134,13 +134,19 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
-                // TODO: mortgage doesnt take money
+                // TODO: mortgage doesnt take money. parseMsg doesnt have payment branch
                 cout << "Choose a property to unmortgage: ";
                 string sproperty;
                 cin >> sproperty;
+                // check if the chosen property can be unmortgaged
                 if (game -> checkOwnership(currentp, sproperty)) {
-                    parseMsg(currentp->unmortgage(sproperty), currentp);
-                    cout << "you have unmortgaged '" << sproperty << "'." << endl;
+                    if (!game -> canUnmortgage(sproperty)) {
+                        cout << sproperty << " cannot be mortgaged" << endl;
+                    }
+                    else {
+                        parseMsg(currentp->unmortgage(sproperty), currentp);
+                        cout << "you have unmortgaged '" << sproperty << "'." << endl;
+                    }
                 }
                 else {
                     cout << "You do not own '" << sproperty << "'." << endl;

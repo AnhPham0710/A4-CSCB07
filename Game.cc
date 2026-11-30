@@ -332,6 +332,21 @@ bool Game::canMortgage(const string &prop) {
     return false;
 }
 
+bool Game::canUnmortgage(const string &prop) {
+    for (auto &t : tiles) {
+        if (t -> getName() == prop) {
+            auto *cb = dynamic_cast<const CampusBuilding*> (t.get());
+            if (cb && cb -> getImprovementCount() == -1) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+    }
+    return false;
+}
+
 
 const CyclicList<Player> &Game::getStatePlayers() {
     return playerlist;

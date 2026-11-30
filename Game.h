@@ -71,6 +71,7 @@ class Game: public Subject {
         string parseMsg(ostream &o, string msg);
         bool checkOwnership(Player *p, const string &prop);
         bool canMortgage(const string &prop);
+        bool canUnmortgage(const string &prop);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );
