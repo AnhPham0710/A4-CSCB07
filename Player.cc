@@ -12,7 +12,6 @@ Player::Player( const string & playerName,
                 int timsCups,
                 int money,
                 vector<Property*> ownedProperties,
-                int worth,
                 int position,
                 bool timsWaiting,
                 int waitCount)
@@ -23,7 +22,6 @@ Player::Player( const string & playerName,
                 ownedProperties{ownedProperties},
                 timsWaiting{timsWaiting},
                 waitCount{waitCount},
-                worth{worth},
                 position{position} {}
 
 string Player::getName() const {
@@ -36,6 +34,14 @@ char Player::getChar() const {
 
 int Player::getMoney() const {
     return money;
+}
+
+int Player::getWorth() const {
+    int worth = money;
+    for (auto p : ownedProperties) {
+        worth += p->getValue();
+    }
+    return worth;
 }
 
 int Player::getPosition() const {
@@ -193,5 +199,6 @@ ostream & operator<<(ostream & out, const Player &p) {
         out << prop->getName() << ", ";
     }
     out << endl;
+    out << "Total worth: " << p.getWorth() << endl;
     return out;
 }

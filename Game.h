@@ -16,9 +16,6 @@ class Game: public Subject {
     bool canEndTurn;
     bool gameOver;
 
-    // parses the msg, consuming items it can deal with.
-    // returns messages that must be handled in main
-    string parseMsg(ostream &o, string msg);
     // executes all the actions that would occur upon landing.
     // returns messages that must be handled in main
     string parseLand(ostream &o, int pos);
@@ -51,12 +48,16 @@ class Game: public Subject {
         // and returns "commands" that main needs to parse
         string diceAction(ostream &o, int roll1 = 0, int roll2 = 0);
         Player &getCurrentPlayer();
+
         bool getGameOver();
         bool getCanEndTurn();
         Player* findPlayer(const string &s);
         void save(const string &filename);
         const CyclicList<Player> &getStatePlayers();
         const vector<unique_ptr<Tile>> &getStateTiles();
+        // parses the msg, consuming items it can deal with.
+        // returns messages that must be handled in main
+        string parseMsg(ostream &o, string msg);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );

@@ -50,6 +50,14 @@ int Property::getPlayerOwnCount() const {
     return playerOwnCount;
 }
 
+int Property::getValue() const {
+    return improvementCount >= 0? price : price/2;
+}
+
+int Property::getPrice() const {
+    return price;
+}
+
 void Property::updateOwnCount(int newCount) {
     playerOwnCount = newCount;
 }

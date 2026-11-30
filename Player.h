@@ -14,7 +14,6 @@ class Player {
     vector<Property*> ownedProperties;
     bool timsWaiting;
     int waitCount;
-    int worth;
     int position;
 
     Property* findProperty(const string &s);
@@ -24,7 +23,6 @@ public:
             int timsCups,
             int money,
             vector<Property*> ownedProperties = {},
-            int worth = 0,
             int position = 0,
             bool timsWaiting = false,
             int waitCount = 0);
@@ -32,6 +30,7 @@ public:
     std::string getName() const;
     char getChar() const;
     int getMoney() const;
+    int getWorth() const;
     int getPosition() const ;
     int getTimsCup() const ;
     bool getTimswaiting() const ;

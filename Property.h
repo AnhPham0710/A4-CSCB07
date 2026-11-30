@@ -25,6 +25,8 @@ public:
     string mortgage();
     string unmortgage();
     string getOwner() const;
+    int getValue() const;
+    int getPrice() const;
     int getImprovementCount() const;
     int getPlayerOwnCount() const;
     void updateOwnCount(int newCount);

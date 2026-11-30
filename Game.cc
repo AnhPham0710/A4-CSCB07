@@ -174,7 +174,7 @@ string Game::parseMsg(ostream &o, string msg) {
         }
         return parseMsg(o, ss.str());
     }
-    return command + " " + ss.str();
+    return ss.str();
 }
 
 Player &Game::getCurrentPlayer(){
@@ -293,8 +293,9 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             int money = stoi(smoney);
             int timsCups = stoi(stimsCups);
             totalActiveCups += timsCups;
-            unique_ptr<Player> p {new Player{name, character, timsCups, money, {}, 0, stoi(sposition)}};
-            list.add(std::move(p));
+            // I broke this, sorry
+            // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, stoi(sposition));
+            // list.add(std::move(p));
         }
 
         vector<unique_ptr<Tile>> tiles = makeBoard();
