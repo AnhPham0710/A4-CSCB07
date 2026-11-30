@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include "Tile.h"
+#include "PropertyManager.h"
 
 inline constexpr int MAX_TIM_CUP_AMOUNT = 4;
 inline constexpr double TIMS_CUP_CHANCE = 0.01;
@@ -17,5 +18,7 @@ double uniform(double l, double r);
 vector<string> drawLogo();
 
 vector<unique_ptr<Tile>> makeBoard();
+
+vector<unique_ptr<PropertyManager>> makeManagers(const vector<unique_ptr<Tile>> &board);
 
 #endif

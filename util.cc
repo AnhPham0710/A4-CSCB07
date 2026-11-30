@@ -168,3 +168,57 @@ vector<unique_ptr<Tile>> makeBoard() {
 
     return tiles;
 }
+
+vector<unique_ptr<PropertyManager>> makeManagers(const vector<unique_ptr<Tile>> &board) {
+    vector<unique_ptr<PropertyManager>> managers;
+    // we shall assume that they are castable and won't return a nullptr
+    managers.push_back(make_unique<PropertyManager>("Heritage"));
+    managers.back()->add(dynamic_cast<Property*>(board[1].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[3].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Residence"));
+    managers.back()->add(dynamic_cast<Property*>(board[5].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[15].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[25].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[35].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Culture"));
+    managers.back()->add(dynamic_cast<Property*>(board[6].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[8].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[9].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Outdoors"));
+    managers.back()->add(dynamic_cast<Property*>(board[11].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[13].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[14].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Athletic Facilities"));
+    managers.back()->add(dynamic_cast<Property*>(board[12].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[28].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Core"));
+    managers.back()->add(dynamic_cast<Property*>(board[16].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[18].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[19].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Learning"));
+    managers.back()->add(dynamic_cast<Property*>(board[21].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[23].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[24].get()));
+
+    managers.push_back(make_unique<PropertyManager>("North"));
+    managers.back()->add(dynamic_cast<Property*>(board[26].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[27].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[29].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Community"));
+    managers.back()->add(dynamic_cast<Property*>(board[31].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[32].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[34].get()));
+
+    managers.push_back(make_unique<PropertyManager>("Flagship"));
+    managers.back()->add(dynamic_cast<Property*>(board[37].get()));
+    managers.back()->add(dynamic_cast<Property*>(board[39].get()));
+
+    return managers;
+}

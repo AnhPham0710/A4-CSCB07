@@ -1,7 +1,9 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include <memory>
 #include <vector>
+#include "PropertyManager.h"
 #include "Tile.h"
 #include "Player.h"
 #include "CyclicList.h"
@@ -11,6 +13,7 @@ class Game: public Subject {
     CyclicList<Player> playerlist;
     Player bank;
     vector<unique_ptr<Tile>> tiles;
+    vector<unique_ptr<PropertyManager>> managers;
     int totalActiveCups;
     int doubles;
     bool canEndTurn;
@@ -24,14 +27,10 @@ class Game: public Subject {
     // returns new position
     int movePlayer(ostream &o, Player &A, int dist);
     public:
-        Game(
-            int totalActiveCups = 0,
-            int doubles = 0,
-            bool canEndTurn = false,
-            bool gameOver = false
-        );
+        Game();
         Game(CyclicList<Player> playerlist,
              vector<unique_ptr<Tile>> tiles,
+             vector<unique_ptr<PropertyManager>> managers,
              int totalActiveCups = 0,
              int doubles = 0,
              bool canEndTurn = false,
@@ -48,9 +47,10 @@ class Game: public Subject {
         // and returns "commands" that main needs to parse
         string diceAction(ostream &o, int roll1 = 0, int roll2 = 0);
         Player &getCurrentPlayer();
-
         bool getGameOver();
         bool getCanEndTurn();
+        // to use when a player gets sent to tims
+        void setCanEndTurn(bool canEndTurn);
         Player* findPlayer(const string &s);
         void save(const string &filename);
         const CyclicList<Player> &getStatePlayers();

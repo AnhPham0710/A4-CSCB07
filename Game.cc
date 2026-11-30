@@ -8,18 +8,20 @@
 #include <fstream>
 #include <sstream>
 
-Game::Game(int totalActiveCups,
-           int doubles,
-           bool canEndTurn,
-           bool gameOver):
+Game::Game():
         bank{Player("Bank", '@', 999, 9999999)},
-        totalActiveCups{totalActiveCups},
-        doubles{doubles},
-        canEndTurn{canEndTurn},
-        gameOver{gameOver} {}
+        tiles{makeBoard()},
+        totalActiveCups{0},
+        doubles{0},
+        canEndTurn{false},
+        gameOver{false}
+{
+    managers = makeManagers(tiles);
+}
 
 Game::Game(CyclicList<Player> playerlist,
            vector<unique_ptr<Tile>> tiles,
+           vector<unique_ptr<PropertyManager>> managers,
            int totalActiveCups,
            int doubles,
            bool canEndTurn,
@@ -27,6 +29,7 @@ Game::Game(CyclicList<Player> playerlist,
     : playerlist{std::move(playerlist)},
       bank{Player("Bank", '@', 999, 9999999)},
       tiles{std::move(tiles)},
+      managers{std::move(managers)},
       totalActiveCups{totalActiveCups},
       doubles{doubles},
       canEndTurn{canEndTurn},
@@ -192,12 +195,15 @@ bool Game::getCanEndTurn(){
     return canEndTurn;
 }
 
+void Game::setCanEndTurn(bool canEndTurn) {
+    this->canEndTurn = canEndTurn;
+}
+
 
 Player* Game::findPlayer(const string &s) {
     int i = 0;
-    Player *cur = &(playerlist.getCurrent());
     for (auto it = playerlist.begin(); i < playerlist.size(); ++i, ++it) {
-        if (cur->getName() == s) return cur;
+        if ((*it).getName() == s) return &*it;
     }
     return nullptr;
 }
@@ -283,12 +289,12 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             int timsCups = stoi(stimsCups);
             int position = stoi(sposition);
             totalActiveCups += timsCups;
-            
+
             string sinTims;
             string stimsTime;
             if (position == 10) {
                 // at tims
-                
+
                 in >> sinTims;
                 int inTims = stoi(sinTims);
                 if (inTims == 1){
@@ -307,7 +313,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
                     throw runtime_error("Wrong Format");
                 }
             }
-            
+
             // I broke this, sorry
             // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, stoi(sposition));
             // list.add(std::move(p));
@@ -336,7 +342,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             }
 
         }
-        Game game{std::move(list), std::move(tiles)};
+        Game game{std::move(list), std::move(tiles), makeManagers(tiles)};
     }
     return in;
 

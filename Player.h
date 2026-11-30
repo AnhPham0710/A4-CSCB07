@@ -39,10 +39,11 @@ public:
     const vector<Property*> &getProperties() const;
     void changeMoney(int money);
     void giveMoney(int money, Player *receiver);
+    // will update property's ownership
     void receiveProperty(Property *property);
     // can throw if property is not owned
     void loseProperty(Property *property);
-    // can throw if property is not owned
+    // can throw if property is not owned, wo;; update property's ownership
     void giveProperty(Property *property, Player *receiver);
     // assumes both player have already agreed on trade, now checking if trade is valid
     void trade(Player *receiver, const std::string &give, const std::string &receive);

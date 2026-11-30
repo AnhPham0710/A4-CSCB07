@@ -91,6 +91,7 @@ void Player::giveMoney(int money, Player *receiver) {
 
 void Player::receiveProperty(Property *property) {
     ownedProperties.push_back(property);
+    property->assignOwner(playerName);
 }
 
 void Player::loseProperty(Property *property) {

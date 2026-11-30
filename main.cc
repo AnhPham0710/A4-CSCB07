@@ -1,5 +1,7 @@
 
+#include "CyclicList.h"
 #include "Game.h"
+#include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
 
@@ -19,6 +21,7 @@ bool testmode = false;
 void parseArgs(int argc, char **argv);
 void newGame();
 void parseMsg(string msg, Player *cur);
+void auction(Property *prop);
 
 int main(int argc, char ** argv) {
     // Game takes CyclicList with unique_ptr, so make Game unique_ptr as well
@@ -45,19 +48,19 @@ int main(int argc, char ** argv) {
                     cout << "You have already rolled for this turn" << endl;
                     continue;
                 }
-                if (count < 3){  //if doubles is rolled 3 times, move to jail
-                    int roll1 = 0, roll2 = 0;
-                    if (testmode) {
-                        string line;
-                        getline(cin, line);
-                        stringstream ss(line);
-                        ss >> roll1 >> roll2;
-                    }
-                    string msg = game->diceAction(cout, roll1, roll2);
-                    parseMsg(msg, currentp);
-                    ++count;
+                int roll1 = 0, roll2 = 0;
+                if (testmode) {
+                    string line;
+                    getline(cin, line);
+                    stringstream ss(line);
+                    ss >> roll1 >> roll2;
                 }
-                else {
+                string msg = game->diceAction(cout, roll1, roll2);
+                parseMsg(msg, currentp);
+                ++count;
+                if (count >= 3) {
+                    game->setCanEndTurn(true);
+                    cout << "temp jail " << game->getCanEndTurn() << endl;
                     continue; //placeholder for move to jail
                 }
             }
@@ -181,10 +184,12 @@ void newGame() {
 
     //default vector of tiles
     vector<unique_ptr<Tile>> tiles = makeBoard();
+    // PropertyManager to accompany it
+    vector<unique_ptr<PropertyManager>> managers = makeManagers(tiles);
     // moving controller to first player
     playerList.advance();
 
-    game = make_unique<Game>(std::move(playerList), std::move(tiles));
+    game = make_unique<Game>(std::move(playerList), std::move(tiles), std::move(managers));
 }
 
 void parseMsg(string msg, Player *cur) {
@@ -214,7 +219,7 @@ void parseMsg(string msg, Player *cur) {
         string ignore;
         int cost;
         ss >> ignore >> cost;
-        cout << "Would you like to (a): auction this property, or (b): pay ";
+        cout << "Would you like to (a): auction this property, or (b): pay $";
         cout << cost << " to acquire this property? a/b: ";
         char choice; cin >> choice;
         while (choice != 'a' && choice != 'b') {
@@ -222,12 +227,47 @@ void parseMsg(string msg, Player *cur) {
             cin.ignore(9999, '\n');
             cin >> choice;
         }
+        auto &tiles = game->getStateTiles();
+        Property *target = dynamic_cast<Property*>(tiles[cur->getPosition()].get());
         if (choice == 'a') {
-            auction(game->tiles[cur->getPosition()])
+            auction(target);
         } else {
-            int cost = cur->getWorth() / 100 * percent;
             game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
+            cur->receiveProperty(target);
         }
         return;
     }
+}
+
+void auction(Property *prop) {
+    // we will make a cyclic list of names as to not interfere with the rest of the game
+    CyclicList<string> auctionGroup;
+    int price = 0;
+    int i = 0;
+    const CyclicList<Player> &playerList = game->getStatePlayers();
+    for (auto it = playerList.begin(); i < playerList.size(); ++i, ++it) {
+        auctionGroup.add(make_unique<string>((*it).getName()));
+    }
+    auctionGroup.advance();
+    while (auctionGroup.size() > 1) {
+        cout << "Current auction price is " << price << "." << endl;
+        cout << auctionGroup.getCurrent() << ", please either raise the bid or drop out." << endl;
+        cout << "An invalid input or a price that is <= " << price << " will cause you to drop out." << endl;
+        cout << "Your bid: ";
+        int newPrice = 0;
+        cin >> newPrice;
+        if (cin.fail() || newPrice <= price) {
+            cin.clear();
+            cin.ignore(9999, '\n');
+            cout << auctionGroup.getCurrent() << " dropped out." << endl;
+            auctionGroup.deleteCurrent();
+        } else {
+            price = newPrice;
+            auctionGroup.advance();
+        }
+    }
+    cout << auctionGroup.getCurrent() << " won " << prop->getName() << " for $" << price << "!" << endl;
+    Player *p = game->findPlayer(auctionGroup.getCurrent());
+    game->parseMsg(cout, "payment " + p->getName() + " Bank " + to_string(price));
+    p->receiveProperty(prop);
 }

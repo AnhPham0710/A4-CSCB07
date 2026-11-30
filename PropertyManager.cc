@@ -14,6 +14,7 @@ PropertyManager::~PropertyManager() {
 
 void PropertyManager::add(Property *prop) {
     prop->attach(this);
+    properties.push_back(prop);
 }
 
 void PropertyManager::notify() {
