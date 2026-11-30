@@ -249,10 +249,10 @@ void auction(Property *prop) {
     }
     auctionGroup.advance();
     while (auctionGroup.size() > 1) {
-        cout << "Current auction price is " << price << "." << endl;
+        cout << "\nCurrent auction price is $" << price << "." << endl;
         cout << auctionGroup.getCurrent() << ", please either raise the bid or drop out." << endl;
-        cout << "An invalid input or a price that is <= " << price << " will cause you to drop out." << endl;
-        cout << "Your bid: ";
+        cout << "An invalid input or a price that is <= $" << price << " will cause you to drop out." << endl;
+        cout << "Your bid: $";
         int newPrice = 0;
         cin >> newPrice;
         if (cin.fail() || newPrice <= price) {

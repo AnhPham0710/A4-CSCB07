@@ -17,5 +17,5 @@ string Residence::landed(string player) {
     }
 
     return "payment " + player + " " + getOwner() + " "
-            + to_string(costs[getImprovementCount()]);
+            + to_string(costs[getPlayerOwnCount()]);
 }

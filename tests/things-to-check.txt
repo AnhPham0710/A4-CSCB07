@@ -1,12 +1,12 @@
-does game end when only 1 player remain (implemented)
+does game end when only 1 player remain (tested)
 
 does landing on campus buildings work?
-- pay the bank if building is not owned
-- auction is an option
-- pay other player if building is owned (does price match) (implemented)
-- do not pay self if building is owned by self (implemented)
+- pay the bank if building is not owned (tested)
+- auction is an option (tested)
+- pay other player if building is owned (does price match) (tested)
+- do not pay self if building is owned by self (tested)
 
-does auction work?
+does auction work? (tested)
 
 do improvements work?
 - cannot buy improvements when mortgaged
@@ -42,7 +42,7 @@ check tims cup
 
 check commands & extra arguments
 -load (impleemtned)
--test
+-testing (tested)
 roll
 - does three doubles send you to tims line
 next (implemented)
@@ -53,8 +53,8 @@ improve
 mortgage
 unmortgage
 bankrupt
-assets
+assets (tested)
 - make sure it's not callable when player is deciding tuition
-all
+all (tested)
 - make sure it's not callable when player is deciding tuition
 save
