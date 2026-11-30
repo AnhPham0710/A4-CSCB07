@@ -11,10 +11,10 @@ class Player {
     const char character;
     int timsCups;
     int money;
-    vector<Property*> ownedProperties;
     bool timsWaiting;
     int waitCount;
     int position;
+    vector<Property*> ownedProperties;
 
     Property* findProperty(const string &s);
 public:
@@ -22,10 +22,10 @@ public:
             const char character,
             int timsCups,
             int money,
-            vector<Property*> ownedProperties = {},
             int position = 0,
             bool timsWaiting = false,
-            int waitCount = 0);
+            int waitCount = 0,
+            vector<Property*> ownedProperties = {});
 
     std::string getName() const;
     char getChar() const;

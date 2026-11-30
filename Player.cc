@@ -12,18 +12,18 @@ Player::Player( const string & playerName,
                 const char character,
                 int timsCups,
                 int money,
-                vector<Property*> ownedProperties,
                 int position,
                 bool timsWaiting,
-                int waitCount)
+                int waitCount,
+                vector<Property*> ownedProperties)
               : playerName{playerName},
                 character{character},
                 timsCups{timsCups},
                 money{money},
-                ownedProperties{ownedProperties},
                 timsWaiting{timsWaiting},
                 waitCount{waitCount},
-                position{position} {}
+                position{position},
+                ownedProperties{ownedProperties} {}
 
 string Player::getName() const {
     return playerName;

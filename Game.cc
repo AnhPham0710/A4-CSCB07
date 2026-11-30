@@ -302,21 +302,22 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
                     if (stoi(stimsTime) < 0 || stoi(stimsTime) > 2) {
                     throw runtime_error("error reading number of turns in tims");
                     }
-                    // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, position, true, stoi(stimsTime));
-                    // list.add(std::move(p));
+                    unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, position, true, stoi(stimsTime));
+                    list.add(std::move(p));
                 }
                 else if (inTims == 0){
-                    // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, position);
-                    // list.add(std::move(p));
+                    continue;
                 }
                 else {
                     throw runtime_error("Wrong Format");
                 }
             }
 
+            else {
             // I broke this, sorry
-            // unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, {}, stoi(sposition));
-            // list.add(std::move(p));
+                unique_ptr<Player> p = make_unique<Player>(name, character, timsCups, money, stoi(sposition));
+                list.add(std::move(p));
+            }
         }
 
         vector<unique_ptr<Tile>> tiles = makeBoard();
