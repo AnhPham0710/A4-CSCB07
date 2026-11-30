@@ -115,27 +115,35 @@ int main(int argc, char ** argv) {
                 cin >> choice;
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
+                // TODO: mortgage doesnt give money
                 cout << "Choose a property to mortgage: ";
                 string sproperty;
                 cin >> sproperty;
+                // check if the chosen property can be mortgaged
                 if (game -> checkOwnership(currentp, sproperty)) {
-                    currentp->mortgage(sproperty);
-                    cout << "you have mortgaged '" << sproperty << "'." << endl;
+                    if (!game -> canMortgage(sproperty)) {
+                        cout << sproperty << " cannot be mortgaged" << endl;
+                    }
+                    else {
+                        parseMsg(currentp->mortgage(sproperty), currentp);
+                        cout << "you have mortgaged '" << sproperty << "'." << endl;
+                    }
                 }
                 else {
-                    cout << "You do not own '" << sproperty << "'.";
+                    cout << "You do not own '" << sproperty << "'." << endl;
                 }
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
+                // TODO: mortgage doesnt take money
                 cout << "Choose a property to unmortgage: ";
                 string sproperty;
                 cin >> sproperty;
                 if (game -> checkOwnership(currentp, sproperty)) {
-                    currentp->unmortgage(sproperty);
+                    parseMsg(currentp->unmortgage(sproperty), currentp);
                     cout << "you have unmortgaged '" << sproperty << "'." << endl;
                 }
                 else {
-                    cout << "You do not own '" << sproperty << "'.";
+                    cout << "You do not own '" << sproperty << "'." << endl;
                 }
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy

@@ -70,6 +70,7 @@ class Game: public Subject {
         // returns messages that must be handled in main
         string parseMsg(ostream &o, string msg);
         bool checkOwnership(Player *p, const string &prop);
+        bool canMortgage(const string &prop);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );

@@ -53,8 +53,8 @@ public:
     bool useCup();
     void gainCup();
     void updateTimsStatus(bool waiting);
-    void mortgage(const string &sproperty);
-    void unmortgage(const string &sproperty);
+    string mortgage(const string &sproperty);
+    string unmortgage(const string &sproperty);
 };
 
 // “playerName, money: <amount>, properties: <property 1>, <property 2>, … ”
