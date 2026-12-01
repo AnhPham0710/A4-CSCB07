@@ -3,6 +3,7 @@
 #include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
+#include "CampusBuilding.h"
 
 #include <iostream>
 #include <sstream>
@@ -22,6 +23,11 @@ void parseArgs(int argc, char **argv);
 void newGame();
 void parseMsg(string msg, Player *cur);
 void auction(Property *prop);
+bool isNum(const string &s);
+Property *findProp(Game *game, const string &s);
+bool isOwner(Game *game, const string &prop, const string &player);
+bool isImpro(Property *p);
+
 
 int main(int argc, char ** argv) {
     parseArgs(argc, argv);
@@ -90,15 +96,14 @@ int main(int argc, char ** argv) {
 
             else if (cmd == "trade") { //current player initiates a trade
                 // TODO: trade does not impose the mortgage-trade tax
-                // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
-                //       maybe hold off on paying the target until debts are cleared?
-                string receiver, give, receive;
+                string receiver, give, receive, extra;
                 string line;
 
                 getline(cin, line);
                 stringstream ss(line);
-
-                if (!(ss >> receiver >> give >> receive)) {
+                
+                // check against invalid input
+                if (!(ss >> receiver >> give >> receive) || (ss >> extra)) {
                     cout << "Wrong format." << endl;
                     cout << "Format: trade <name> <give> <receive>" << endl;
                     continue;
@@ -109,7 +114,24 @@ int main(int argc, char ** argv) {
                     cout << "The player you are trying to trade with does not exist." << endl;
                     continue;
                 }
-
+                // check what the player is offering is valid
+                if (isNum(give) && isNum(receive)) {
+                    cout << "Trade does not allow exchange of money." << endl;
+                    continue;
+                }
+                if ((isNum(give) && currentp -> getMoney() < stoi(give)) || (!isNum(give) && !isOwner(game.get(), give, currentp -> getName()))) {
+                    cout << "Player '" << currentp -> getName() << "' does not own what they are offering." << endl;
+                    continue;
+                }
+                if ((isNum(receive) && receiverp -> getMoney() < stoi(receive)) || (!isNum(receive) && !isOwner(game.get(), receive, receiver))) {
+                    cout << "Player '" << receiver << "' does not own what they were requested." << endl;
+                    continue;
+                }
+                // i am assuming that the improvement that prevents property trade is for Campus Buildings only. If im wrong, feel free to remove dynamic_cast
+                if ((!isNum(receive) && isImpro(findProp(game.get(), receive)))  || (!isNum(give) && isImpro(findProp(game.get(), give)))) {
+                    cout << "Trade of improved property is forbidden." << endl;
+                    continue;
+                }
                 // confirm acceptance of trade request
                 char response;
                 cout << "Player '" << receiver << "', do you agree with the above trade? (y/n) ";
@@ -396,4 +418,26 @@ void auction(Property *prop) {
     Player *p = game->findPlayer(auctionGroup.getCurrent());
     game->parseMsg("payment " + p->getName() + " BANK " + to_string(price));
     p->receiveProperty(prop);
+}
+
+bool isNum(const string &s) {
+    for (unsigned char c : s) {
+        if (!isdigit(c)) return false;
+    }
+    return true;
+}
+
+bool isOwner(Game *game, const string &prop, const string &player) {
+    auto *p = findProp(game, prop);
+    return p && p->getOwner() == player;
+}
+
+Property *findProp(Game *game, const string &s) {
+    int tilePos = game -> findTilePos(s);
+    return dynamic_cast<Property*>(game -> getStateTiles()[tilePos].get());
+}
+
+bool isImpro(Property *p) {
+    auto *cb = dynamic_cast<CampusBuilding*>(p);
+    return cb && cb -> getImprovementCount() > 0;
 }
