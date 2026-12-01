@@ -49,7 +49,7 @@ Player *Game::resolvePlayer(const string &name) {
     return findPlayer(name);
 }
 
-vector<Property*> Game::bankrupt(ostream &out) {
+vector<Property*> Game::bankrupt() {
     if (!debt) {
         out << "You cannot declare bankruptcy as you are not in debt." << endl;
         return {};

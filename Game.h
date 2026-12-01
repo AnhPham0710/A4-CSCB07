@@ -51,7 +51,7 @@ class Game: public Subject {
         ~Game();
 
         // removes current player. All assets gets liquidated at transfer to creditor. Return vector of properties that went to bank in liquidation
-        vector<Property*> bankrupt(ostream &out);
+        vector<Property*> bankrupt();
         // throws a runtime_error if player did not throw dice yet
         void nextPlayer();
         int getTotalCups();
