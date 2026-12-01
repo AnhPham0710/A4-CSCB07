@@ -1,0 +1,32 @@
+3
+A A 0 1350 4
+B B 0 1500 0
+C C 0 1500 0
+CH Bank 0
+HH Bank 0
+JF Bank 0
+LLB Bank 0
+DMG Bank 0
+ML Bank 0
+CF Bank 0
+AQ Bank 0
+UMG Bank 0
+BD Bank 0
+HC Bank 0
+HW Bank 0
+BV Bank 0
+AC Bank 0
+IC Bank 0
+HL Bank 0
+IA Bank 0
+ASP Bank 0
+EV Bank 0
+SY Bank 0
+TC Bank 0
+ETP Bank 0
+IH Bank 0
+KW Bank 0
+AM Bank 0
+KOA Bank 0
+SW Bank 0
+MP Bank 0

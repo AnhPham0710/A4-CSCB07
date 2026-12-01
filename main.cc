@@ -232,6 +232,7 @@ int main(int argc, char ** argv) {
                 string filename;
                 cin >> filename;
                 game->save(filename);
+                cout << "You have successfully saved Game into"  << filename << endl;
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;
