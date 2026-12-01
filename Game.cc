@@ -41,6 +41,12 @@ Game::Game(CyclicList<Player> playerlist,
 
 Game::~Game() {}
 
+void Game::movelist(CyclicList<Player> list, vector<unique_ptr<Tile>> tiles, vector<unique_ptr<PropertyManager>> managers){
+    this->playerlist = move(list);
+    this->tiles = move(tiles);
+    this->managers = move (managers);
+}
+
 // helper to find bank or other players
 Player *Game::resolvePlayer(const string &name) {
     if (name == "BANK") {
@@ -498,7 +504,8 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             }
 
         }
-        Game game{std::move(list), std::move(tiles), makeManagers(tiles)};
+        vector<unique_ptr<PropertyManager>> managers = makeManagers(tiles);
+        game.movelist(move(list), move(tiles), move(managers));
     }
     return in;
 

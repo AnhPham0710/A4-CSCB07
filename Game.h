@@ -49,7 +49,7 @@ class Game: public Subject {
              bool gameOver = false,
              ostream &out = cout);
         ~Game();
-
+        void movelist(CyclicList<Player> list, vector<unique_ptr<Tile>> tiles, vector<unique_ptr<PropertyManager>> managers);
         // removes current player. All assets gets liquidated at transfer to creditor. Return vector of properties that went to bank in liquidation
         vector<Property*> bankrupt();
         // throws a runtime_error if player did not throw dice yet
