@@ -14,7 +14,8 @@
 
 
 using namespace std;
-unique_ptr<Game> game;
+// unique_ptr<Game> game;
+Game game;
 bool load = false;
 bool testmode = false;
 
@@ -24,8 +25,8 @@ void newGame();
 void parseMsg(string msg, Player *cur);
 void auction(Property *prop);
 bool isNum(const string &s);
-Property *findProp(Game *game, const string &s);
-bool isOwner(Game *game, const string &prop, const string &player);
+Property *findProp(const string &s);
+bool isOwner(const string &prop, const string &player);
 bool isImpro(Property *p);
 
 
@@ -33,15 +34,16 @@ int main(int argc, char ** argv) {
     parseArgs(argc, argv);
     if (!load) newGame();
 
-    BoardDisplay display{game.get(), {}};
-    while(!(game->getGameOver())){
+    BoardDisplay display{game, {}};
+
+    while(!(game.getGameOver())){
         string cmd;
         int count = 0;
         bool turn = true;
         while (turn){
-            Player *currentp = &(game->getCurrentPlayer());
+            Player *currentp = &(game.getCurrentPlayer());
             // update the board and print
-            game->notifyObservers();
+            game.notifyObservers();
             display.draw(cout);
             if (currentp->getTimswaiting()) {
                 cout << "You are currently stuck at Tim's. You have been here for " << currentp->getWaitcount() << " turns." << endl;
@@ -54,13 +56,13 @@ int main(int argc, char ** argv) {
                 return 0;
             }
             else if (cmd == "cup" && currentp->getTimswaiting()) {
-                game->parseMsg("cup");
+                game.parseMsg("cup");
             }
             else if (cmd == "pay" && currentp->getTimswaiting()) {
-                game->buyCoffee();
+                game.buyCoffee();
             }
             else if (cmd == "roll" ){
-                if (game->getCanEndTurn()) {
+                if (game.getCanEndTurn()) {
                     cout << "You have already rolled for this turn" << endl;
                     cin.ignore(9999, '\n');
                     continue;
@@ -73,19 +75,19 @@ int main(int argc, char ** argv) {
                     ss >> roll1 >> roll2;
                 }
                 if (++count >= 3 && roll1 == roll2) {
-                    game->setCanEndTurn(true);
+                    game.setCanEndTurn(true);
                     cout << currentp->getName() << " has been up for too long. They *need* coffee." << endl;
-                    int timsPos = game->findTilePos("Tim's Line");
-                    game->parseMsg("move_to " + currentp->getName() + " " + to_string(timsPos));
+                    int timsPos = game.findTilePos("Tim's Line");
+                    game.parseMsg("move_to " + currentp->getName() + " " + to_string(timsPos));
                     cin.ignore(9999, '\n');
                     continue;
                 }
-                string msg = game->diceAction(roll1, roll2);
+                string msg = game.diceAction(roll1, roll2);
                 parseMsg(msg, currentp);
             }
             else if (cmd == "next") { //current player declaring the end of their turn
-                if (game->getCanEndTurn()) {
-                    game->nextPlayer();
+                if (game.getCanEndTurn()) {
+                    game.nextPlayer();
                     count = 0;
                     break;
                 }
@@ -101,7 +103,7 @@ int main(int argc, char ** argv) {
 
                 getline(cin, line);
                 stringstream ss(line);
-                
+
                 // check against invalid input
                 if (!(ss >> receiver >> give >> receive) || (ss >> extra)) {
                     cout << "Wrong format." << endl;
@@ -109,7 +111,7 @@ int main(int argc, char ** argv) {
                     continue;
                 }
 
-                Player *receiverp = game->findPlayer(receiver);
+                Player *receiverp = game.findPlayer(receiver);
                 if (receiverp == nullptr){
                     cout << "The player you are trying to trade with does not exist." << endl;
                     continue;
@@ -119,16 +121,16 @@ int main(int argc, char ** argv) {
                     cout << "Trade does not allow exchange of money." << endl;
                     continue;
                 }
-                if ((isNum(give) && currentp -> getMoney() < stoi(give)) || (!isNum(give) && !isOwner(game.get(), give, currentp -> getName()))) {
+                if ((isNum(give) && currentp -> getMoney() < stoi(give)) || (!isNum(give) && !isOwner(give, currentp -> getName()))) {
                     cout << "Player '" << currentp -> getName() << "' does not own what they are offering." << endl;
                     continue;
                 }
-                if ((isNum(receive) && receiverp -> getMoney() < stoi(receive)) || (!isNum(receive) && !isOwner(game.get(), receive, receiver))) {
+                if ((isNum(receive) && receiverp -> getMoney() < stoi(receive)) || (!isNum(receive) && !isOwner(receive, receiver))) {
                     cout << "Player '" << receiver << "' does not own what they were requested." << endl;
                     continue;
                 }
                 // i am assuming that the improvement that prevents property trade is for Campus Buildings only. If im wrong, feel free to remove dynamic_cast
-                if ((!isNum(receive) && isImpro(findProp(game.get(), receive)))  || (!isNum(give) && isImpro(findProp(game.get(), give)))) {
+                if ((!isNum(receive) && isImpro(findProp(receive)))  || (!isNum(give) && isImpro(findProp(give)))) {
                     cout << "Trade of improved property is forbidden." << endl;
                     continue;
                 }
@@ -181,7 +183,7 @@ int main(int argc, char ** argv) {
                 }
 
                 try {
-                    game->improve(property, amount);
+                    game.improve(property, amount);
                 } catch (const runtime_error &e) {
                     cout << e.what() << endl;
                 } catch (const invalid_argument &e) {
@@ -193,13 +195,13 @@ int main(int argc, char ** argv) {
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
-                if (game -> checkOwnership(currentp, sproperty)) {
-                    int imprCount = dynamic_cast<Property*>(game -> getStateTiles()[game -> findTilePos(sproperty)].get()) -> getImprovementCount();
+                if (game.checkOwnership(currentp, sproperty)) {
+                    int imprCount = dynamic_cast<Property*>(game.getStateTiles()[game.findTilePos(sproperty)].get()) -> getImprovementCount();
                     if (imprCount != 0) {
                         cout << sproperty << " cannot be mortgaged" << endl;
                     }
                     else {
-                        game->parseMsg(currentp->mortgage(sproperty));
+                        game.parseMsg(currentp->mortgage(sproperty));
                         cout << "you have mortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -213,13 +215,13 @@ int main(int argc, char ** argv) {
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be unmortgaged
-                if (game -> checkOwnership(currentp, sproperty)) {
-                    int imprCount = dynamic_cast<Property*>(game -> getStateTiles()[game -> findTilePos(sproperty)].get()) -> getImprovementCount();
+                if (game.checkOwnership(currentp, sproperty)) {
+                    int imprCount = dynamic_cast<Property*>(game.getStateTiles()[game.findTilePos(sproperty)].get()) -> getImprovementCount();
                     if (imprCount != -1) {
                         cout << sproperty << " cannot be unmortgaged" << endl;
                     }
                     else {
-                        game->parseMsg(currentp->unmortgage(sproperty));
+                        game.parseMsg(currentp->unmortgage(sproperty));
                         cout << "you have unmortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -230,9 +232,9 @@ int main(int argc, char ** argv) {
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
-                vector<Property*> auctionProp = game -> bankrupt();
-                if (game -> getGameOver()) {
-                    cout << game->getCurrentPlayer().getName() << " wins!" << endl;
+                vector<Property*> auctionProp = game.bankrupt();
+                if (game.getGameOver()) {
+                    cout << game.getCurrentPlayer().getName() << " wins!" << endl;
                     return 0;
                 }
                 // check if there are properties that needs to be auctioned
@@ -244,7 +246,7 @@ int main(int argc, char ** argv) {
                 cout << *currentp << endl;
             }
             else if (cmd == "all"){ //displays the assets of every player
-                const CyclicList<Player> &playerList = game->getStatePlayers();
+                const CyclicList<Player> &playerList = game.getStatePlayers();
                 auto it = playerList.begin();
                 for (int i = 0; i < playerList.size(); ++i, ++it) {
                     cout << *it;
@@ -253,7 +255,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
                 cin >> filename;
-                game->save(filename);
+                game.save(filename);
                 cout << "You have successfully saved Game into"  << filename << endl;
             }
             else { // invalid command
@@ -263,7 +265,7 @@ int main(int argc, char ** argv) {
         }
     }
     // game has ended
-    cout << game->getCurrentPlayer() << " wins!" << endl;
+    cout << game.getCurrentPlayer() << " wins!" << endl;
 }
 
 void parseArgs(int argc, char **argv) {
@@ -272,9 +274,8 @@ void parseArgs(int argc, char **argv) {
     while (idx < argc) {
         string tag = args[idx++];
         if (tag == "-load"){
-            game = make_unique<Game>();
             ifstream infile{ args[idx++] };
-            infile >> *game;
+            infile >> game;
             load = true;
         } else if (tag == "-testing") {
             testmode = true;
@@ -337,7 +338,7 @@ void newGame() {
     // moving controller to first player
     playerList.advance();
 
-    game = make_unique<Game>(std::move(playerList), std::move(tiles), std::move(managers));
+    game = Game(std::move(playerList), std::move(tiles), std::move(managers));
 }
 
 void parseMsg(string msg, Player *cur) {
@@ -356,10 +357,10 @@ void parseMsg(string msg, Player *cur) {
             cin >> choice;
         }
         if (choice == 'a') {
-            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cash));
+            game.parseMsg("payment " + cur->getName() + " BANK " + to_string(cash));
         } else {
             int cost = cur->getWorth() / 100 * percent;
-            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
+            game.parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
         }
         return;
     }
@@ -375,12 +376,12 @@ void parseMsg(string msg, Player *cur) {
             cin.ignore(9999, '\n');
             cin >> choice;
         }
-        auto &tiles = game->getStateTiles();
+        auto &tiles = game.getStateTiles();
         Property *target = dynamic_cast<Property*>(tiles[cur->getPosition()].get());
         if (choice == 'a') {
             auction(target);
         } else {
-            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
+            game.parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
             cur->receiveProperty(target);
         }
         return;
@@ -392,7 +393,7 @@ void auction(Property *prop) {
     CyclicList<string> auctionGroup;
     int price = 0;
     int i = 0;
-    const CyclicList<Player> &playerList = game->getStatePlayers();
+    const CyclicList<Player> &playerList = game.getStatePlayers();
     for (auto it = playerList.begin(); i < playerList.size(); ++i, ++it) {
         auctionGroup.add(make_unique<string>((*it).getName()));
     }
@@ -415,8 +416,8 @@ void auction(Property *prop) {
         }
     }
     cout << auctionGroup.getCurrent() << " won " << prop->getName() << " for $" << price << "!" << endl;
-    Player *p = game->findPlayer(auctionGroup.getCurrent());
-    game->parseMsg("payment " + p->getName() + " BANK " + to_string(price));
+    Player *p = game.findPlayer(auctionGroup.getCurrent());
+    game.parseMsg("payment " + p->getName() + " BANK " + to_string(price));
     p->receiveProperty(prop);
 }
 
@@ -427,14 +428,14 @@ bool isNum(const string &s) {
     return true;
 }
 
-bool isOwner(Game *game, const string &prop, const string &player) {
-    auto *p = findProp(game, prop);
+bool isOwner(const string &prop, const string &player) {
+    auto *p = findProp(prop);
     return p && p->getOwner() == player;
 }
 
-Property *findProp(Game *game, const string &s) {
-    int tilePos = game -> findTilePos(s);
-    return dynamic_cast<Property*>(game -> getStateTiles()[tilePos].get());
+Property *findProp(const string &s) {
+    int tilePos = game.findTilePos(s);
+    return dynamic_cast<Property*>(game.getStateTiles()[tilePos].get());
 }
 
 bool isImpro(Property *p) {

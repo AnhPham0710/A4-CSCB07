@@ -29,7 +29,7 @@ public:
     ~CyclicList();
     // rest of big 5
     CyclicList(CyclicList &&) = default;
-    CyclicList &operator=(CyclicList &&) = default;
+    CyclicList &operator=(CyclicList &&);
     CyclicList(const CyclicList &) = delete;
     CyclicList &operator=(const CyclicList &) = delete;
     // adds a element, making it the new current element
@@ -91,6 +91,15 @@ CyclicList<T>::~CyclicList() {
     if (current) {
         current->next = nullptr;
     }
+}
+
+template<typename T>
+CyclicList<T> &CyclicList<T>::operator=(CyclicList<T> &&other) {
+    length = other.length;
+    current = other.current;
+    other.current = nullptr;
+    other.length = 0;
+    return *this;
 }
 
 template<typename T>

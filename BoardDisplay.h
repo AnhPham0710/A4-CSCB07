@@ -9,7 +9,7 @@
 
 
 class BoardDisplay: public Observer {
-    Game *game;
+    Game &game;
     map<char, int> playerPositions;
     vector<int> improvements;
     vector<char> symbols;
@@ -20,7 +20,7 @@ class BoardDisplay: public Observer {
     void EnterTiles(std::vector<std::string> &baseBoard);
     void logoDraw(std::vector<std::string> &Board1, const std::vector<std::string> &logo);
     public:
-        BoardDisplay (Game *game, const vector<char> &symbols);
+        BoardDisplay (Game &game, const vector<char> &symbols);
         ~BoardDisplay();
         void notify() override;
         ostream & draw(ostream & out);

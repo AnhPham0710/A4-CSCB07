@@ -23,7 +23,7 @@ public:
     // assumes payment has not been completed yet,
     // returns a payment command
     // be sure to use try{} on this, it throw exceptions
-    string updateImprovementCount(int newCount);
+    string updateImprovementCount(int newCount, bool loadingGame = false);
     int getImprovementCost() const;
 };
 

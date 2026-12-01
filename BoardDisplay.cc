@@ -6,7 +6,7 @@
 using namespace std;
 
 BoardDisplay::BoardDisplay(
-        Game *game,
+        Game &game,
         const vector<char> &symbols
     )
     : game{game}
@@ -19,11 +19,11 @@ BoardDisplay::BoardDisplay(
     DrawEmptyBoard(baseBoard);
     EnterTiles(baseBoard);
     logoDraw(baseBoard, logo);
-    game->attach(this);
+    game.attach(this);
 }
 
 BoardDisplay::~BoardDisplay() {
-    game->detach(this);
+    game.detach(this);
 }
 
 
@@ -32,14 +32,14 @@ void BoardDisplay::notify(){
     playerPositions.clear();
 
     // iterate though cyclicList to update position of remaining players
-    const CyclicList<Player> &players = game->getStatePlayers();
+    const CyclicList<Player> &players = game.getStatePlayers();
     auto it = players.begin();
     for (int i = 0; i < players.size(); ++i, ++it) {
         Player &p = *it;
         playerPositions[p.getChar()] = p.getState();
     }
 
-    const vector<unique_ptr<Tile>> &tiles = game->getStateTiles();
+    const vector<unique_ptr<Tile>> &tiles = game.getStateTiles();
     for (size_t pos = 0; pos < tiles.size(); ++pos) {
         CampusBuilding *c = dynamic_cast<CampusBuilding*>(tiles[pos].get());
         if (c != nullptr) {
@@ -91,7 +91,7 @@ void BoardDisplay::DrawEmptyBoard(vector<string> &Board1) {
 
 // helper function to enter tile details into the respective spots on the board
 void BoardDisplay::EnterTiles(vector<string> &Board1) {
-    const vector<unique_ptr<Tile>> &Tiles = game->getStateTiles();
+    const vector<unique_ptr<Tile>> &Tiles = game.getStateTiles();
     int row, col;
     for (int pos = 0; pos < static_cast<int>(Tiles.size()); ++pos) {
         const Tile &curTile = *Tiles[pos];

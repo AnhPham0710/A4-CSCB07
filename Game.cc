@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "PropertyManager.h"
 #include "TimsLine.h"
 #include "util.h"
 #include "Osap.h"
@@ -42,10 +43,16 @@ Game::Game(CyclicList<Player> playerlist,
 
 Game::~Game() {}
 
-void Game::movelist(CyclicList<Player> list, vector<unique_ptr<Tile>> tiles, vector<unique_ptr<PropertyManager>> managers){
-    this->playerlist = move(list);
-    this->tiles = move(tiles);
-    this->managers = move (managers);
+Game &Game::operator=(Game &&other) {
+    playerlist = std::move(other.playerlist);
+    tiles = std::move(other.tiles);
+    managers = std::move(other.managers);
+    totalActiveCups = other.totalActiveCups;
+    doubles = other.doubles;
+    canEndTurn = other.canEndTurn;
+    gameOver = other.gameOver;
+    debt = std::move(other.debt);
+    return *this;
 }
 
 // helper to find bank or other players
@@ -506,17 +513,18 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             while (tiles[index]->getName() != tilename) ++index;
             Property* p = dynamic_cast<Property*>(tiles[index].get());
             if (p == nullptr) throw runtime_error("could not read the line (is it not a property?): " + line);
-            p->assignOwner(owner);
+            if (owner != "BANK") p->assignOwner(owner);
             CampusBuilding* cb = dynamic_cast<CampusBuilding*>(p);
             if (cb != nullptr) {
                 if (improvement > 0) {
-                    cb->updateImprovementCount(improvement);
+                    cb->updateImprovementCount(improvement, true);
                 }
             }
 
         }
         vector<unique_ptr<PropertyManager>> managers = makeManagers(tiles);
-        game.movelist(move(list), move(tiles), move(managers));
+        list.advance();
+        game = Game{std::move(list), std::move(tiles), std::move(managers)};
     }
     return in;
 
