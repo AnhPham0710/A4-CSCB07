@@ -3,6 +3,7 @@
 #include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
+#include "CampusBuilding.h"
 
 #include <iostream>
 #include <sstream>
@@ -25,7 +26,7 @@ void auction(Property *prop);
 bool isNum(const string &s);
 Property *findProp(Game *game, const string &s);
 bool isOwner(Game *game, const string &prop, const string &player);
-bool isImpro(Property *p)
+bool isImpro(Property *p);
 
 
 int main(int argc, char ** argv) {
