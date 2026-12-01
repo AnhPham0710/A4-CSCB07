@@ -34,7 +34,7 @@ check behaviour of non-ownable properties
 - does go-to-tims get you stuck at tims (tested)
 - does go-to-tims give you 200$ when passing through osap? (it shouldn't) (tested)
 - does tuition's 10% worth properly (tested)
-- test SL and AA somehow... (implemented)
+- test SL and AA somehow... (implemented) (aa tested, sl has to fix osap backwards)
 
 check tims cup
 - can you obtain them from AA or SL (implemented) (tested)

@@ -291,13 +291,13 @@ void newGame() {
         cout << "Please enter a valid number of players: ";
     }
     CyclicList<Player> playerList;
-    for (int i = 0; i < numPlayers; ++i){ //will have to add checks here
+    for (int i = 0; i < numPlayers; ++i){
         string playerName;
         char character;
         cout << "Player " << i+1 << ", enter your player name: ";
         cin >> playerName;
         cout << "Choose your character: ";
-        cin >> character; // TODO: character should be limited to those in specs
+        cin >> character;
         if (!checkChar(character)){
             cout << "Please choose a valid character: ";
             cin >> character;

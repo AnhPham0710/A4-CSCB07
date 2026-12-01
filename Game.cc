@@ -145,8 +145,8 @@ void Game::setTotalCups(int newCount) {
 
 string Game::diceAction(int roll1, int roll2) {
     Player &A = getCurrentPlayer();
-    int die1 = diceRoll();
-    int die2 = diceRoll();
+    int die1 = 2;//diceRoll();
+    int die2 = 0;//diceRoll();
     // custom rolls
     if (roll1 > 0 && roll2 > 0) {
         die1 = roll1;
