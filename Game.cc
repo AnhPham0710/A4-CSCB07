@@ -492,7 +492,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             p->assignOwner(owner);
             CampusBuilding* cb = dynamic_cast<CampusBuilding*>(p);
             if (cb != nullptr) {
-                if (improvements > 0) {
+                if (improvement > 0) {
                     cb->updateImprovementCount(improvement);
                 }
             }

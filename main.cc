@@ -231,7 +231,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
                 cin >> filename;
-                //game->save(filename); will add
+                game->save(filename);
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;
