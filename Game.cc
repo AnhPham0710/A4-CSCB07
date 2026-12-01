@@ -8,6 +8,7 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 Game::Game():
         bank{Player("BANK", '@', 999, 9999999)},
@@ -234,26 +235,20 @@ string Game::parseMsg(string msg) {
         }
         // check if the payer is going in debt
         int asset = 0;
-        if (money >= 0) {
-            asset = A -> getMoney();
-            if (asset < money) {
-                setDebtContract(nameA, nameB, money - asset);
-                out << nameA << " paid " << nameB << " $" << asset << " and is now indebted to " << nameB << " for $" << money - asset << endl;
-            }
-            else {
-                out << nameA << " paid " << nameB << " $" << money << endl;
-                A->giveMoney(money, B);
-            }
-        } else {
-            asset = B -> getMoney();
-            if (asset < -money) {
-                setDebtContract(nameB, nameA, -money - asset);
-                out << nameB << " paid " << nameA << " $" << asset << " and is now indebted to " << nameB << " for $" << -money - asset << endl;
-            }
-            else {
-                out << nameB << " paid " << nameA << " $" << -money << endl;
-                B->giveMoney(-money, A);
-            }
+        if (money < 0) {
+            swap(A, B);
+            swap(nameA, nameB);
+            money = -money;
+        }
+        asset = A -> getMoney();
+        if (asset < money) {
+            setDebtContract(nameA, nameB, money - asset);
+            out << nameA << " paid " << nameB << " $" << asset << " and is now indebted to " << nameB << " for $" << money - asset << endl;
+            A->giveMoney(asset, B);
+        }
+        else {
+            out << nameA << " paid " << nameB << " $" << money << endl;
+            A->giveMoney(money, B);
         }
         return "";
     }
