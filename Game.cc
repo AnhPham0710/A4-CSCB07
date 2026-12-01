@@ -49,9 +49,11 @@ Player *Game::resolvePlayer(const string &name) {
     return findPlayer(name);
 }
 
-void Game::bankrupt() {
-    if (!debt) throw logic_error("You can only declare bankruptcy when you owe more than you have.");
-
+void Game::bankrupt(ostream &out) {
+    if (!debt) {
+        out << "You cannot declare bankruptcy as you are in debt." << endl;
+        return;
+    }
     // copy temp version of debt to be destroyed when out of scope and reset the original
     DebtContract d = *debt;
     debt.reset();
@@ -72,9 +74,16 @@ void Game::bankrupt() {
     // all the money owned is transferred
     creditor.changeMoney(debtor.getMoney());
 
-    // remove tims cup owned from the play
+    // transfer tims cup accordingly
     int cups = debtor.getTimsCup();
-    totalActiveCups -= cups;
+    if (d.creditor == "Bank") {
+        totalActiveCups -= cups;
+    }
+    else {
+        for (int i = 0; i < cups; ++i) {
+            creditor.incrementTims();
+        }
+    }
 
     // transfer properties
     vector<Property*> props = debtor.getProperties();
@@ -85,8 +94,11 @@ void Game::bankrupt() {
         p->assignOwner(creditor.getName());
 
         // creditor pays 10% now to keep it mortgaged
-        if (&creditor == &bank && mortgaged) {
-            p -> unmortgage();
+        if (&creditor == &bank) {
+            if (mortgaged) {
+                p -> unmortgage();
+            }
+            // auction(p); <- auction must be implemented in game so that prop can be auction off from bank when bankrupt
         }
         else if (mortgaged) {
             int fee = static_cast<int>(p -> getPrice() * UNMORTGAGE_TAX);
