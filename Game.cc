@@ -49,10 +49,10 @@ Player *Game::resolvePlayer(const string &name) {
     return findPlayer(name);
 }
 
-void Game::bankrupt(ostream &out) {
+vector<Property*> Game::bankrupt(ostream &out) {
     if (!debt) {
         out << "You cannot declare bankruptcy as you are in debt." << endl;
-        return;
+        return {};
     }
     // copy temp version of debt to be destroyed when out of scope and reset the original
     DebtContract d = *debt;
@@ -87,6 +87,7 @@ void Game::bankrupt(ostream &out) {
 
     // transfer properties
     vector<Property*> props = debtor.getProperties();
+    vector<Property*> auctionProp = {};
     for (Property *p : props) {
         bool mortgaged = (p -> getImprovementCount() == -1);
         debtor.loseProperty(p);
@@ -98,7 +99,7 @@ void Game::bankrupt(ostream &out) {
             if (mortgaged) {
                 p -> unmortgage();
             }
-            // auction(p); <- auction must be implemented in game so that prop can be auction off from bank when bankrupt
+            auctionProp.push_back(p);
         }
         else if (mortgaged) {
             int fee = static_cast<int>(p -> getPrice() * UNMORTGAGE_TAX);
@@ -114,6 +115,7 @@ void Game::bankrupt(ostream &out) {
     notifyObservers();
 
     out << "The player [" << d.debtor << "] is now removed from the game." << endl;
+    return auctionProp;
 }
 
 void Game::setDebtContract(const string &debtor, const string &creditor, int amount) {

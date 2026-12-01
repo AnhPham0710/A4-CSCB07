@@ -208,8 +208,15 @@ int main(int argc, char ** argv) {
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
-                game->bankrupt();
-                break;
+                vector<Property*> auctionProp = game -> bankrupt(cout);
+                if (game -> getGameOver()) {
+                    cout << game->getCurrentPlayer().getName() << " wins!" << endl;
+                    return 0;
+                }
+                // check if there are properties that needs to be auctioned
+                for (auto p : auctionProp) {
+                    auction(p);
+                }
             }
             else if (cmd == "asset"){ //curent player displays their assets
                 cout << *currentp << endl;
