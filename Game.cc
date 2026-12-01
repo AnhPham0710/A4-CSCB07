@@ -314,7 +314,7 @@ int Game::findTilePos(string tilename) {
             return i;
         }
     }
-    throw invalid_argument("tilename doesn't exist");
+    throw invalid_argument(tilename + " doesn't exist");
 }
 
 void Game::save(const string &filename) {
@@ -415,6 +415,15 @@ void Game::buyCoffee(ostream &o) {
     A.updateTimsStatus(false);
     TimsLine *tl = dynamic_cast<TimsLine*>(tiles[A.getPosition()].get());
     parseMsg(o, "payment " + A.getName() + " Bank " + to_string(tl->getCoffeeCost()));
+}
+
+void Game::improve(ostream &o, string propname, int amount) {
+    int pos = findTilePos(propname);
+    CampusBuilding *cb = dynamic_cast<CampusBuilding*>(tiles[pos].get());
+    if (cb == nullptr) throw runtime_error(propname + "cannot be improved.");
+    int currentCount = cb->getImprovementCount();
+    string message = cb->updateImprovementCount(currentCount + amount);
+    parseMsg(o, message);
 }
 
 // note: we are currently hardcoding the positions, but we can worry about fixing that later

@@ -1,4 +1,3 @@
-
 #include "CyclicList.h"
 #include "Game.h"
 #include "PropertyManager.h"
@@ -7,6 +6,7 @@
 
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <fstream>
 #include <memory>
@@ -56,6 +56,7 @@ int main(int argc, char ** argv) {
             else if (cmd == "roll" ){
                 if (game->getCanEndTurn()) {
                     cout << "You have already rolled for this turn" << endl;
+                    cin.ignore(9999, '\n');
                     continue;
                 }
                 int roll1 = 0, roll2 = 0;
@@ -70,6 +71,7 @@ int main(int argc, char ** argv) {
                     cout << currentp->getName() << " has been up for too long. They *need* coffee." << endl;
                     int timsPos = game->findTilePos("Tim's Line");
                     game->parseMsg(cout, "move_to " + currentp->getName() + " " + to_string(timsPos));
+                    cin.ignore(9999, '\n');
                     continue;
                 }
                 string msg = game->diceAction(cout, roll1, roll2);
@@ -108,6 +110,7 @@ int main(int argc, char ** argv) {
                 cout << "Player '" << receiver << "', please confirm acceptance of the trade request. (y/n)";
                 cin >> response;
                 if (response == 'y') {
+                    // TODO: trade says "you have succeeeded" even when failed
                     currentp->trade(receiverp, give, receive);
                     cout << "You have successfully traded with " << receiver << endl;
                 }
@@ -119,10 +122,41 @@ int main(int argc, char ** argv) {
 
             else if (cmd == "improve"){
                 // TODO: improve does nothing right now
-                string property;
-                string choice;
-                cin >> property;
-                cin >> choice;
+                // Format: improve propname choice amount
+                // example: improve HH buy 5
+                // if no amount specified, assume 1
+                string property, choice, samount;
+                int amount = 1;
+                string line;
+                getline(cin, line);
+                stringstream ss(line);
+
+                if (!(ss >> property >> choice)) {
+                    cout << "incomplete command, try again." << endl;
+                    continue;
+                }
+
+                if (ss >> samount) {
+                    try {
+                        amount = stoi(samount);
+                    } catch (...) {
+                        cout << "Entered a non-integer amount. (" << samount << ")" << endl;
+                        continue;
+                    }
+                }
+
+                if (choice == "sell") amount = -amount;
+                else if (choice != "buy") {
+                    cout << choice << " is neither <buy> nor <sell>." << endl;
+                }
+
+                try {
+                    game->improve(cout, property, amount);
+                } catch (const runtime_error &e) {
+                    cout << e.what() << endl;
+                } catch (const invalid_argument &e) {
+                    cout << e.what() << endl;
+                }
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
                 // TODO: mortgage doesn't work on residences and athletic facilities

@@ -11,6 +11,7 @@
 #include "Subject.h"
 
 class Game: public Subject {
+    // TODO: so many functions use ostream, why not make it a field?
     CyclicList<Player> playerlist;
     Player bank;
     vector<unique_ptr<Tile>> tiles;
@@ -74,6 +75,8 @@ class Game: public Subject {
         bool canMortgage(const string &prop);
         bool canUnmortgage(const string &prop);
         void buyCoffee(ostream &o);
+        // throws runtime_error if improve fails
+        void improve(ostream &o, string propname, int amount);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );
