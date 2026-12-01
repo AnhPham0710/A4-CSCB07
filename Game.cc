@@ -86,7 +86,7 @@ void Game::bankrupt(ostream &out) {
             p -> unmortgage();
         }
         else if (mortgaged) {
-            int fee = static_cast<int>(p -> getPrice() * 0.1);
+            int fee = static_cast<int>(p -> getPrice() * UNMORTGAGE_TAX);
             creditor.giveMoney(fee, &bank);
             out << d.creditor << " paid $" << fee << " to keep " << p->getName() << " mortgaged." << endl;
         }

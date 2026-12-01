@@ -257,7 +257,7 @@ void newGame() {
         cout << "Player " << i+1 << ", enter your player name: ";
         cin >> playerName;
         cout << "Choose your character: ";
-        cin >> character;
+        cin >> character; // TODO: character should be limited to those in specs
         bool isDuplicate = false;
         do {
             isDuplicate = false;
@@ -276,6 +276,10 @@ void newGame() {
                     cin >> character;
                     isDuplicate = true;
                 }
+            }
+            if (playerName == "Bank") {
+                cout << "You cannot be the Bank." << endl;
+                isDuplicate = true;
             }
         } while (isDuplicate);
         unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
