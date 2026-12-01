@@ -23,7 +23,10 @@ void newGame();
 void parseMsg(string msg, Player *cur);
 void auction(Property *prop);
 bool isNum(const string &s);
+Property *findProp(Game *game, const string &s);
 bool isOwner(Game *game, const string &prop, const string &player);
+bool isImpro(Property *p)
+
 
 int main(int argc, char ** argv) {
     parseArgs(argc, argv);
@@ -92,8 +95,6 @@ int main(int argc, char ** argv) {
 
             else if (cmd == "trade") { //current player initiates a trade
                 // TODO: trade does not impose the mortgage-trade tax
-                // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
-                //       maybe hold off on paying the target until debts are cleared?
                 string receiver, give, receive, extra;
                 string line;
 
@@ -123,6 +124,11 @@ int main(int argc, char ** argv) {
                 }
                 if ((isNum(receive) && receiverp -> getMoney() < stoi(receive)) || (!isNum(receive) && !isOwner(game.get(), receive, receiver))) {
                     cout << "Player '" << receiver << "' does not own what they were requested." << endl;
+                    continue;
+                }
+                // i am assuming that the improvement that prevents property trade is for Campus Buildings only. If im wrong, feel free to remove dynamic_cast
+                if ((!isNum(receive) && isImpro(findProp(game.get(), receive)))  || (!isNum(give) && isImpro(findProp(game.get(), give)))) {
+                    cout << "Trade of improved property is forbidden." << endl;
                     continue;
                 }
                 // confirm acceptance of trade request
@@ -417,7 +423,16 @@ bool isNum(const string &s) {
 }
 
 bool isOwner(Game *game, const string &prop, const string &player) {
-    int tilePos = game -> findTilePos(prop);
-    auto *p = dynamic_cast<Property*>(game -> getStateTiles()[tilePos].get());
+    auto *p = findProp(game, prop);
     return p && p->getOwner() == player;
+}
+
+Property *findProp(Game *game, const string &s) {
+    int tilePos = game -> findTilePos(s);
+    return dynamic_cast<Property*>(game -> getStateTiles()[tilePos].get());
+}
+
+bool isImpro(Property *p) {
+    auto *cb = dynamic_cast<CampusBuilding*>(p);
+    return cb && cb -> getImprovementCount() > 0;
 }
