@@ -191,7 +191,6 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
-                // TODO: mortgage doesn't work on residences and athletic facilities
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
@@ -211,7 +210,6 @@ int main(int argc, char ** argv) {
                 cin.ignore(9999, '\n');
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
-                // TODO: unmortgage doesnt work on residences and athletic buildings
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be unmortgaged
@@ -439,6 +437,6 @@ Property *findProp(const string &s) {
 }
 
 bool isImpro(Property *p) {
-    auto *cb = dynamic_cast<CampusBuilding*>(p);
+    auto *cb = dynamic_cast<Property*>(p);
     return cb && cb -> getImprovementCount() > 0;
 }
