@@ -9,12 +9,12 @@ does landing on campus buildings work?
 does auction work? (tested)
 
 do improvements work?
-- cannot buy improvements when mortgaged
-- cannot buy improvements without a monopoly
-- cannot buy improvements if that would go over 5
-- check cost of buying improvements
-- check cost of setting improvements
-- cannot sell an improvement when improvement is 0
+- cannot buy improvements when mortgaged (tested)
+- cannot buy improvements without a monopoly (tested)
+- cannot buy improvements if that would go over 5 (tested)
+- check cost of buying improvements (tested?)
+- check cost of setting improvements (tested?)
+- cannot sell an improvement when improvement is 0 (tested)
 
 does mortagage work?
 - cannot mortgage when improvements are present (tested)
@@ -43,15 +43,15 @@ check tims cup
 - is there ever more than 4 cups active? (there shouldnt) (tested)
 
 check commands & extra arguments
--load (impleemtned)
+-load (tested)
 -testing (tested)
 roll (tested)
 - does three doubles send you to tims line (tested)
-next (implemented)
+next (implemented) (tested?)
 trade
 - autoreject if give/receive is not owned (tested)
 - autoreject if give/receive is part of a monopoly with improvements
-improve
+improve (tested)
 mortgage(tested)
 unmortgage (tested)
 bankrupt (tested)

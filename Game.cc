@@ -444,7 +444,6 @@ void Game::improve(string propname, int amount) {
 istream & operator>>(istream& in, Game& game ) { //still have to add checks for invalid file
     int numPlayers = 0;
     int totalActiveCups = 0;
-    // Player bank {}; // will fix
     while (!(in.eof())) {
         string s;
         getline(in, s);

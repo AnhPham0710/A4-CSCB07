@@ -85,6 +85,7 @@ int main(int argc, char ** argv) {
                 parseMsg(msg, currentp);
             }
             else if (cmd == "next") { //current player declaring the end of their turn
+                // TODO: should not allow ending turn if current player is in debt
                 if (game.getCanEndTurn()) {
                     game.nextPlayer();
                     count = 0;
@@ -97,6 +98,8 @@ int main(int argc, char ** argv) {
 
             else if (cmd == "trade") { //current player initiates a trade
                 // TODO: trade does not impose the mortgage-trade tax
+                // TODO: trade looks at the wrong player for
+                // TODO: should autoreject if other properties of same color have improvements
                 string receiver, give, receive, extra;
                 string line;
 
@@ -174,6 +177,10 @@ int main(int argc, char ** argv) {
                         cout << "Entered a non-integer amount. (" << samount << ")" << endl;
                         continue;
                     }
+                    if (amount < 0) {
+                        cout << "Entered a negative integer." << endl;
+                        continue;
+                    }
                 }
 
                 if (choice == "sell") amount = -amount;
@@ -190,6 +197,7 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
+                // TODO: mortgage should not be possible if other properties of same color have improvements
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
