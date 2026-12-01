@@ -478,7 +478,9 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
         // move an index forward
         string line;
         int index = 0;
+        in.ignore();
         while (getline(in, line)){
+
             istringstream iss(line);
             string tilename, owner, simprovement;
             iss >> tilename >> owner >> simprovement;
@@ -490,7 +492,9 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             p->assignOwner(owner);
             CampusBuilding* cb = dynamic_cast<CampusBuilding*>(p);
             if (cb != nullptr) {
-                cb->updateImprovementCount(improvement);
+                if (improvements > 0) {
+                    cb->updateImprovementCount(improvement);
+                }
             }
 
         }

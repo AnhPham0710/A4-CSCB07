@@ -1,0 +1,6 @@
+2
+player1 1 0 1000 5
+player2 2 0 1500 20
+CH BANK 0
+HH BANK 0
+JF player1 0

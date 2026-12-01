@@ -45,7 +45,7 @@ check commands & extra arguments
 -load (impleemtned)
 -testing (tested)
 roll (tested)
-- does three doubles send you to tims line
+- does three doubles send you to tims line (tested)
 next (implemented)
 trade
 - autoreject if give/receive is not owned
