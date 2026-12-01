@@ -17,9 +17,9 @@ do improvements work?
 - cannot sell an improvement when improvement is 0
 
 does mortagage work?
-- cannot mortgage when improvements are present
-- *can* mortage when other properties in same block have improvements (specs allows it)
-- gain money/pay money when mortgage/unmortgaging
+- cannot mortgage when improvements are present (tested)
+- *can* mortage when other properties in same block have improvements (specs allows it) (tested)
+- gain money/pay money when mortgage/unmortgaging (tested)
 - player receiving a mortagaged property must pay a fee
 
 quickly check residence & athletic facility functionality
@@ -34,7 +34,7 @@ check behaviour of non-ownable properties
 - does go-to-tims get you stuck at tims (tested)
 - does go-to-tims give you 200$ when passing through osap? (it shouldn't) (tested)
 - does tuition's 10% worth properly (tested)
-- test SL and AA somehow... (implemented) (aa tested, sl has to fix osap backwards)
+- test SL and AA somehow... (implemented) (google lied to me that is normal behavior)
 
 check tims cup
 - can you obtain them from AA or SL (implemented) (tested)
@@ -48,12 +48,12 @@ roll (tested)
 - does three doubles send you to tims line (tested)
 next (implemented)
 trade
-- autoreject if give/receive is not owned
+- autoreject if give/receive is not owned (tested)
 - autoreject if give/receive is part of a monopoly with improvements
 improve
-mortgage
-unmortgage
-bankrupt
+mortgage(tested)
+unmortgage (tested)
+bankrupt (tested)
 assets (tested)
 - make sure it's not callable when player is deciding tuition
 all (tested)
