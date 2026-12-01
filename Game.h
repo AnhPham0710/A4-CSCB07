@@ -11,7 +11,6 @@
 #include "Subject.h"
 
 class Game: public Subject {
-    // TODO: so many functions use ostream, why not make it a field?
     CyclicList<Player> playerlist;
     Player bank;
     vector<unique_ptr<Tile>> tiles;
@@ -20,6 +19,7 @@ class Game: public Subject {
     int doubles;
     bool canEndTurn;
     bool gameOver;
+    ostream &out;
 
     struct DebtContract {
         string debtor;
@@ -31,11 +31,11 @@ class Game: public Subject {
 
     // executes all the actions that would occur upon landing.
     // returns messages that must be handled in main
-    string parseLand(ostream &o, int pos);
+    string parseLand(int pos);
     // moves the player, does not handle what happens on land,
     // but does handle handing out osap.
     // returns new position
-    int movePlayer(ostream &o, Player &A, int dist);
+    int movePlayer(Player &A, int dist);
     Player *resolvePlayer(const string &name);
     void setDebtContract(const string &debtor, const string &creditor, int amount);
     public:
@@ -46,18 +46,19 @@ class Game: public Subject {
              int totalActiveCups = 0,
              int doubles = 0,
              bool canEndTurn = false,
-             bool gameOver = false);
+             bool gameOver = false,
+             ostream &out = cout);
         ~Game();
 
         // removes current player. Make sure player has finished all transactions first
-        void bankrupt(ostream &out);
+        void bankrupt();
         // throws a runtime_error if player did not throw dice yet
         void nextPlayer();
         int getTotalCups();
         void setTotalCups(int newCount);
         // rolls the dice for player, prints the on-land message,
         // and returns "commands" that main needs to parse
-        string diceAction(ostream &o, int roll1 = 0, int roll2 = 0);
+        string diceAction(int roll1 = 0, int roll2 = 0);
         Player &getCurrentPlayer();
         bool getGameOver();
         bool getCanEndTurn();
@@ -70,11 +71,11 @@ class Game: public Subject {
         const vector<unique_ptr<Tile>> &getStateTiles();
         // parses the msg, consuming items it can deal with.
         // returns messages that must be handled in main
-        string parseMsg(ostream &o, string msg);
+        string parseMsg(string msg);
         bool checkOwnership(Player *p, const string &prop);
-        void buyCoffee(ostream &o);
+        void buyCoffee();
         // throws runtime_error if improve fails
-        void improve(ostream &o, string propname, int amount);
+        void improve(string propname, int amount);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );

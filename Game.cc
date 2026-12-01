@@ -15,7 +15,8 @@ Game::Game():
         totalActiveCups{0},
         doubles{0},
         canEndTurn{false},
-        gameOver{false}
+        gameOver{false},
+        out{cout}
 {
     managers = makeManagers(tiles);
 }
@@ -26,7 +27,8 @@ Game::Game(CyclicList<Player> playerlist,
            int totalActiveCups,
            int doubles,
            bool canEndTurn,
-           bool gameOver)
+           bool gameOver,
+           ostream &out)
     : playerlist{std::move(playerlist)},
       bank{Player("Bank", '@', 999, 9999999)},
       tiles{std::move(tiles)},
@@ -34,7 +36,8 @@ Game::Game(CyclicList<Player> playerlist,
       totalActiveCups{totalActiveCups},
       doubles{doubles},
       canEndTurn{canEndTurn},
-      gameOver{gameOver} {}
+      gameOver{gameOver},
+      out{out} {}
 
 Game::~Game() {}
 
@@ -46,7 +49,7 @@ Player *Game::resolvePlayer(const string &name) {
     return findPlayer(name);
 }
 
-void Game::bankrupt(ostream &out) {
+void Game::bankrupt() {
     if (!debt) throw logic_error("You can only declare bankruptcy when you owe more than you have.");
 
     // copy temp version of debt to be destroyed when out of scope and reset the original
@@ -120,7 +123,7 @@ void Game::setTotalCups(int newCount) {
     totalActiveCups = newCount;
 }
 
-string Game::diceAction(ostream &o, int roll1, int roll2) {
+string Game::diceAction(int roll1, int roll2) {
     Player &A = getCurrentPlayer();
     int die1 = diceRoll();
     int die2 = diceRoll();
@@ -138,29 +141,29 @@ string Game::diceAction(ostream &o, int roll1, int roll2) {
         // can get out of tims by rolling doubles
         if (atTims) {
             A.updateTimsStatus(false);
-            o << A.getName() << " finally decided against buying coffee." << endl;
+            out << A.getName() << " finally decided against buying coffee." << endl;
             atTims = false;
         }
     }
     else canEndTurn = true;
-    o << "Rolled a " << die1 << " and " << die2 << "!" << endl;
+    out << "Rolled a " << die1 << " and " << die2 << "!" << endl;
 
     if (atTims) {
         int waitCount = A.incrementTims();
         if (waitCount == 3) {
-            buyCoffee(o);
+            buyCoffee();
             return "";
         }
-        o << A.getName() << " did not leave Tims today." << endl;
+        out << A.getName() << " did not leave Tims today." << endl;
         return "";
     }
 
-    int newPos = movePlayer(o, A, die1 + die2);
+    int newPos = movePlayer(A, die1 + die2);
 
-    return parseLand(o, newPos);
+    return parseLand(newPos);
 }
 
-int Game::movePlayer(ostream &o, Player &A, int dist) {
+int Game::movePlayer(Player &A, int dist) {
     int prevPos = A.getState();
     A.moveForward(dist);
     int newPos = A.getState();
@@ -168,16 +171,16 @@ int Game::movePlayer(ostream &o, Player &A, int dist) {
         // we assume osap is always 0
         Osap* osaptile = static_cast<Osap*>(tiles[0].get());
         A.changeMoney(osaptile->getGrant());
-        o << "Passed by OSAP and gained $" << osaptile->getGrant() << endl;
+        out << "Passed by OSAP and gained $" << osaptile->getGrant() << endl;
     }
     return newPos;
 }
 
-string Game::parseLand(ostream &o, int pos) {
-    o << tiles[pos]->onLandMessage(getCurrentPlayer().getName()) << endl;
+string Game::parseLand(int pos) {
+    out << tiles[pos]->onLandMessage(getCurrentPlayer().getName()) << endl;
 
     string landed = tiles[pos]->landed(getCurrentPlayer().getName());
-    landed = parseMsg(o, landed);
+    landed = parseMsg(landed);
     return landed;
 }
 
@@ -186,7 +189,7 @@ string Game::parseLand(ostream &o, int pos) {
 // move_to
 // move
 // timscup
-string Game::parseMsg(ostream &o, string msg) {
+string Game::parseMsg(string msg) {
     stringstream ss{msg};
     string command; ss >> command;
     if (command == "payment") {
@@ -210,10 +213,10 @@ string Game::parseMsg(ostream &o, string msg) {
             }
         }
         if (money >= 0) {
-            o << nameA << " paid " << nameB << " $" << money << endl;
+            out << nameA << " paid " << nameB << " $" << money << endl;
             A->giveMoney(money, B);
         } else {
-            o << nameB << " paid " << nameA << " $" << -money << endl;
+            out << nameB << " paid " << nameA << " $" << -money << endl;
             B->giveMoney(-money, A);
         }
         return "";
@@ -227,19 +230,19 @@ string Game::parseMsg(ostream &o, string msg) {
         // special case for anything sending player to Tim's
         if (tiles[pos]->getName() == "Tim's Line") {
             A->updateTimsStatus(true);
-            o << nameA << " is now stuck at Tim's." << endl;
+            out << nameA << " is now stuck at Tim's." << endl;
             return "";
         }
-        o << nameA << " moved to " << tiles[pos]->getName() << endl;
-        return parseLand(o, pos);
+        out << nameA << " moved to " << tiles[pos]->getName() << endl;
+        return parseLand(pos);
     }
     if (command == "move") {
         string nameA;
         int dist;
         ss >> nameA >> dist;
         Player *A = findPlayer(nameA);
-        int newpos = movePlayer(o, *A, dist);
-        return parseLand(o, newpos);
+        int newpos = movePlayer(*A, dist);
+        return parseLand(newpos);
     }
     if (command == "timscup") {
         string nameA;
@@ -248,32 +251,32 @@ string Game::parseMsg(ostream &o, string msg) {
         if (totalActiveCups < MAX_TIM_CUP_AMOUNT) {
             A->gainCup();
             ++totalActiveCups;
-            o << "Nevermind, you found a Roll Up the Rim Cup!" << endl;
+            out << "Nevermind, you found a Roll Up the Rim Cup!" << endl;
             return "";
         }
         string remaining;
         getline(ss, remaining);
-        return parseMsg(o, remaining);
+        return parseMsg(remaining);
     }
     if (command == "athletic") {
         int roll1, roll2, mult;
         string nameA, nameB;
         ss >> roll1 >> roll2 >> mult >> nameA >> nameB;
         int pay = (roll1 + roll2) * mult;
-        o << nameA << " used the facility, rolling a ";
-        o << roll1 << " and " << roll2 << ", so they must pay ";
-        o << (roll1 + roll2) << "*" << mult << " = $" << pay << endl;
+        out << nameA << " used the facility, rolling a ";
+        out << roll1 << " and " << roll2 << ", so they must pay ";
+        out << (roll1 + roll2) << "*" << mult << " = $" << pay << endl;
         string message = "payment " + nameA + " " + nameB + " " + to_string(pay);
-        return parseMsg(o, message);
+        return parseMsg(message);
     }
     if (command == "cup") {
         Player &A = getCurrentPlayer();
         bool success = A.useCup();
         if (success) {
             A.updateTimsStatus(false);
-            o << A.getName() << " used a cup for a free coffee." << endl;
+            out << A.getName() << " used a cup for a free coffee." << endl;
         } else {
-            o << "You don't have a cup!" << endl;
+            out << "You don't have a cup!" << endl;
         }
         return "";
     }
@@ -379,21 +382,21 @@ const vector<unique_ptr<Tile>> &Game::getStateTiles() {
     return tiles;
 }
 
-void Game::buyCoffee(ostream &o) {
+void Game::buyCoffee() {
     Player &A = getCurrentPlayer();
-    o << A.getName() << " waited enough and bought coffee." << endl;
+    out << A.getName() << " waited enough and bought coffee." << endl;
     A.updateTimsStatus(false);
     TimsLine *tl = dynamic_cast<TimsLine*>(tiles[A.getPosition()].get());
-    parseMsg(o, "payment " + A.getName() + " Bank " + to_string(tl->getCoffeeCost()));
+    parseMsg("payment " + A.getName() + " Bank " + to_string(tl->getCoffeeCost()));
 }
 
-void Game::improve(ostream &o, string propname, int amount) {
+void Game::improve(string propname, int amount) {
     int pos = findTilePos(propname);
     CampusBuilding *cb = dynamic_cast<CampusBuilding*>(tiles[pos].get());
     if (cb == nullptr) throw runtime_error(propname + "cannot be improved.");
     int currentCount = cb->getImprovementCount();
     string message = cb->updateImprovementCount(currentCount + amount);
-    parseMsg(o, message);
+    parseMsg(message);
 }
 
 // note: we are currently hardcoding the positions, but we can worry about fixing that later

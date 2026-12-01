@@ -48,10 +48,10 @@ int main(int argc, char ** argv) {
                 return 0;
             }
             else if (cmd == "cup" && currentp->getTimswaiting()) {
-                game->parseMsg(cout, "cup");
+                game->parseMsg("cup");
             }
             else if (cmd == "pay" && currentp->getTimswaiting()) {
-                game->buyCoffee(cout);
+                game->buyCoffee();
             }
             else if (cmd == "roll" ){
                 if (game->getCanEndTurn()) {
@@ -70,11 +70,11 @@ int main(int argc, char ** argv) {
                     game->setCanEndTurn(true);
                     cout << currentp->getName() << " has been up for too long. They *need* coffee." << endl;
                     int timsPos = game->findTilePos("Tim's Line");
-                    game->parseMsg(cout, "move_to " + currentp->getName() + " " + to_string(timsPos));
+                    game->parseMsg("move_to " + currentp->getName() + " " + to_string(timsPos));
                     cin.ignore(9999, '\n');
                     continue;
                 }
-                string msg = game->diceAction(cout, roll1, roll2);
+                string msg = game->diceAction(roll1, roll2);
                 parseMsg(msg, currentp);
             }
             else if (cmd == "next") { //current player declaring the end of their turn
@@ -151,7 +151,7 @@ int main(int argc, char ** argv) {
                 }
 
                 try {
-                    game->improve(cout, property, amount);
+                    game->improve(property, amount);
                 } catch (const runtime_error &e) {
                     cout << e.what() << endl;
                 } catch (const invalid_argument &e) {
@@ -170,7 +170,7 @@ int main(int argc, char ** argv) {
                         cout << sproperty << " cannot be mortgaged" << endl;
                     }
                     else {
-                        game->parseMsg(cout, currentp->mortgage(sproperty));
+                        game->parseMsg(currentp->mortgage(sproperty));
                         cout << "you have mortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -190,7 +190,7 @@ int main(int argc, char ** argv) {
                         cout << sproperty << " cannot be unmortgaged" << endl;
                     }
                     else {
-                        game->parseMsg(cout, currentp->unmortgage(sproperty));
+                        game->parseMsg(currentp->unmortgage(sproperty));
                         cout << "you have unmortgaged '" << sproperty << "'." << endl;
                     }
                 }
@@ -200,7 +200,7 @@ int main(int argc, char ** argv) {
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
-                game->bankrupt(cout);
+                game->bankrupt();
                 break;
             }
             else if (cmd == "asset"){ //curent player displays their assets
@@ -314,10 +314,10 @@ void parseMsg(string msg, Player *cur) {
             cin >> choice;
         }
         if (choice == 'a') {
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cash));
+            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cash));
         } else {
             int cost = cur->getWorth() / 100 * percent;
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
+            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cost));
         }
         return;
     }
@@ -338,7 +338,7 @@ void parseMsg(string msg, Player *cur) {
         if (choice == 'a') {
             auction(target);
         } else {
-            game->parseMsg(cout, "payment " + cur->getName() + " Bank " + to_string(cost));
+            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cost));
             cur->receiveProperty(target);
         }
         return;
@@ -374,6 +374,6 @@ void auction(Property *prop) {
     }
     cout << auctionGroup.getCurrent() << " won " << prop->getName() << " for $" << price << "!" << endl;
     Player *p = game->findPlayer(auctionGroup.getCurrent());
-    game->parseMsg(cout, "payment " + p->getName() + " Bank " + to_string(price));
+    game->parseMsg("payment " + p->getName() + " Bank " + to_string(price));
     p->receiveProperty(prop);
 }
