@@ -51,7 +51,7 @@ Player *Game::resolvePlayer(const string &name) {
 
 vector<Property*> Game::bankrupt(ostream &out) {
     if (!debt) {
-        out << "You cannot declare bankruptcy as you are in debt." << endl;
+        out << "You cannot declare bankruptcy as you are not in debt." << endl;
         return {};
     }
     // copy temp version of debt to be destroyed when out of scope and reset the original
