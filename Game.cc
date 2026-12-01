@@ -226,12 +226,27 @@ string Game::parseMsg(string msg) {
                 throw logic_error("An inexistent player (" + nameB + ") was paid");
             }
         }
+        // check if the payer is going in debt
+        int asset = 0;
         if (money >= 0) {
-            out << nameA << " paid " << nameB << " $" << money << endl;
-            A->giveMoney(money, B);
+            asset = A -> getMoney();
+            if (asset < money) {
+                setDebtContract(nameA, nameB, money - asset);
+                out << nameA << " paid " << nameB << " $" << asset << " and is now indebted to " << nameB << " for $" << money - asset << endl;
+            }
+            else {
+                out << nameA << " paid " << nameB << " $" << money << endl;
+                A->giveMoney(money, B);
+            }
         } else {
-            out << nameB << " paid " << nameA << " $" << -money << endl;
-            B->giveMoney(-money, A);
+            if (asset < -money) {
+                setDebtContract(nameb, nameA, -money - asset);
+                out << nameB << " paid " << nameA << " $" << asset << " and is now indebted to " << nameB << " for $" << -money - asset << endl;
+            }
+            else {
+                out << nameB << " paid " << nameA << " $" << -money << endl;
+                B->giveMoney(-money, A);
+            }
         }
         return "";
     }
