@@ -89,39 +89,46 @@ int main(int argc, char ** argv) {
             }
 
             else if (cmd == "trade") { //current player initiates a trade
+                // TODO: trade does not impose the mortgage-trade tax
                 // TODO: it is also currently possible to trade away infinite money, declare bankruptcy, but your target becomes infinitely rich
                 //       maybe hold off on paying the target until debts are cleared?
-                string receiver;
-                string give;
-                string receive;
-                cout << "Choose player to trade with: ";
-                cin >> receiver;
+                string receiver, give, receive;
+                string line;
+
+                getline(cin, line);
+                stringstream ss(line);
+
+                if (!(ss >> receiver >> give >> receive)) {
+                    cout << "Wrong format." << endl;
+                    cout << "Format: trade <name> <give> <receive>" << endl;
+                    continue;
+                }
+
                 Player *receiverp = game->findPlayer(receiver);
                 if (receiverp == nullptr){
                     cout << "The player you are trying to trade with does not exist." << endl;
+                    continue;
                 }
-                cout << "Choose property/amount of money to trade from your possession, '" << currentp -> getName() << "': ";
-                cin >> give;
-                cout << "Choose property/amount of money to trade from " << receiver << "'s possession: ";
-                cin >> receive;
 
                 // confirm acceptance of trade request
                 char response;
-                cout << "Player '" << receiver << "', please confirm acceptance of the trade request. (y/n)";
-                cin >> response;
+                cout << "Player '" << receiver << "', do you agree with the above trade? (y/n) ";
+                cin >> response; cin.ignore(9999, '\n');
                 if (response == 'y') {
-                    // TODO: trade says "you have succeeeded" even when failed
-                    currentp->trade(receiverp, give, receive);
-                    cout << "You have successfully traded with " << receiver << endl;
+                    try {
+                        currentp->trade(receiverp, give, receive);
+                        cout << "You have successfully traded with " << receiver << endl;
+                    } catch (const invalid_argument &e) {
+                        cout << "Trade failed: " << e.what() << endl;
+                    }
                 }
                 else {
-                    cout << "Player '" << receiver << "' denied the request" << endl;
+                    cout << "Player '" << receiver << "' denied the request." << endl;
                 }
 
             }
 
             else if (cmd == "improve"){
-                // TODO: improve does nothing right now
                 // Format: improve propname choice amount
                 // example: improve HH buy 5
                 // if no amount specified, assume 1
@@ -132,7 +139,8 @@ int main(int argc, char ** argv) {
                 stringstream ss(line);
 
                 if (!(ss >> property >> choice)) {
-                    cout << "incomplete command, try again." << endl;
+                    cout << "Incomplete command, try again." << endl;
+                    cout << "Format: improve <property> <buy/sell> <(optional) amount>" << endl;
                     continue;
                 }
 
@@ -160,7 +168,6 @@ int main(int argc, char ** argv) {
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
                 // TODO: mortgage doesn't work on residences and athletic facilities
-                cout << "Choose a property to mortgage: ";
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
@@ -177,10 +184,10 @@ int main(int argc, char ** argv) {
                 else {
                     cout << "You do not own '" << sproperty << "'." << endl;
                 }
+                cin.ignore(9999, '\n');
             }
             else if (cmd == "unmortgage"){ //current player attempts to unmortgage one of their properties
                 // TODO: unmortgage doesnt work on residences and athletic buildings
-                cout << "Choose a property to unmortgage: ";
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be unmortgaged
@@ -197,6 +204,7 @@ int main(int argc, char ** argv) {
                 else {
                     cout << "You do not own '" << sproperty << "'." << endl;
                 }
+                cin.ignore(9999, '\n');
             }
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement

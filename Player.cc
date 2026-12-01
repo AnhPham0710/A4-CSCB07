@@ -100,7 +100,7 @@ void Player::receiveProperty(Property *property) {
 
 void Player::loseProperty(Property *property) {
     auto location = find(ownedProperties.begin(), ownedProperties.end(), property);
-    if (location == ownedProperties.end()) throw invalid_argument("Cannot lose a property that player does not own");
+    if (location == ownedProperties.end()) throw invalid_argument(playerName + "does not own" + property->getName());
     ownedProperties.erase(location);
 }
 
@@ -111,22 +111,22 @@ void Player::giveProperty(Property *property, Player *receiver) {
 }
 
 bool numCheck(const string & s) {
-    bool check = true;
     for (char c : s) {
         if (!isdigit(c)) {
-            check = false;
+            return false;
         }
     }
-    return check;
+    return true;
 }
 
 Property* Player::findProperty(const string &s) {
     for (auto p : ownedProperties) {
         if (p->getName() == s) return p;
     }
-    return nullptr;
+    throw invalid_argument(playerName + " does not own " + s + "!");
 }
 
+// TODO: auto-reject trades that a player cannot afford
 void Player::trade(Player *other, const string &give, const string &receive) {
     // check if the given inputs are numbers
     bool giveCheck = numCheck(give);
@@ -137,31 +137,19 @@ void Player::trade(Player *other, const string &give, const string &receive) {
     }
     else if (giveCheck) {
         // check if the other player has the property
-        try {
-            other->giveProperty(findProperty(receive), this);
-            giveMoney(stoi(give), other);
-        } catch (invalid_argument &e) {
-            // other did not have property
-            return;
-        }
+        other->giveProperty(findProperty(receive), this);
+        giveMoney(stoi(give), other);
     }
     else if (receiveCheck) {
         // check if this player has the property
-        try {
-            giveProperty(findProperty(give), other);
-            other->giveMoney(stoi(receive), this);
-        } catch (invalid_argument &e) {
-            // this did not have property
-            return;
-        }
+        giveProperty(findProperty(give), other);
+        other->giveMoney(stoi(receive), this);
     }
     else {
         Property *recTile = findProperty(receive);
         Property *giveTile = findProperty(give);
-        if (recTile != nullptr && giveTile != nullptr) {
-            giveProperty(giveTile, other);
-            other->giveProperty(recTile, this);
-        }
+        giveProperty(giveTile, other);
+        other->giveProperty(recTile, this);
     }
 }
 int Player::getState() {
