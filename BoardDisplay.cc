@@ -197,6 +197,11 @@ ostream & BoardDisplay::draw(ostream & out){
     for (int tile = 0; tile < totalTiles; ++tile) {
         if (improvements[tile] != 0) {
             positionCalc(tile, row, col);
+            if (improvements[tile] < 0) {
+                newBoard[row][col] = '(';
+                newBoard[row][col+1] = 'M';
+                newBoard[row][col+2] = ')';
+            }
             for (int imprCount = 0; imprCount < improvements[tile]; ++ imprCount) {
                 newBoard[row][col + imprCount] = 'I';
             }

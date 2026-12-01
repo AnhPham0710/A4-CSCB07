@@ -48,3 +48,11 @@ string CampusBuilding::updateImprovementCount(int newCount, bool loadingGame) {
 int CampusBuilding::getImprovementCost() const {
     return improvementCost;
 }
+
+int CampusBuilding::getValue() const {
+    int value = Property::getValue();
+    if (getImprovementCount() > 0) {
+        value += getImprovementCount() * improvementCost;
+    }
+    return value;
+}

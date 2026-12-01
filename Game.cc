@@ -433,6 +433,7 @@ void Game::improve(string propname, int amount) {
     CampusBuilding *cb = dynamic_cast<CampusBuilding*>(tiles[pos].get());
     if (cb == nullptr) throw runtime_error(propname + " cannot be improved.");
     int currentCount = cb->getImprovementCount();
+    if (currentCount == -1) throw runtime_error("Cannot improve a mortgaged property.");
     string message = cb->updateImprovementCount(currentCount + amount);
     parseMsg(message);
 }

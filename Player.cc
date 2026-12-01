@@ -196,7 +196,12 @@ string Player::unmortgage(const string &sproperty){
 ostream & operator<<(ostream & out, const Player &p) {
     out << p.getName() << ", money: " << p.getMoney() << ", properties: ";
     for (auto prop : p.getProperties()) {
-        out << prop->getName() << ", ";
+        out << prop->getName();
+        if (prop->getValue() == prop->getPrice()/2) {
+            // a weird way to obtain mortgage status
+            out << "(M)";
+        }
+        out << ", ";
     }
     out << endl;
     out << "Total worth: " << p.getWorth() << endl;

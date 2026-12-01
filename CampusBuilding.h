@@ -25,6 +25,7 @@ public:
     // be sure to use try{} on this, it throw exceptions
     string updateImprovementCount(int newCount, bool loadingGame = false);
     int getImprovementCost() const;
+    int getValue() const override;
 };
 
 #endif

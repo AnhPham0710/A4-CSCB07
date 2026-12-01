@@ -195,8 +195,10 @@ int main(int argc, char ** argv) {
                 // check if the chosen property can be mortgaged
                 if (game.checkOwnership(currentp, sproperty)) {
                     int imprCount = dynamic_cast<Property*>(game.getStateTiles()[game.findTilePos(sproperty)].get()) -> getImprovementCount();
-                    if (imprCount != 0) {
-                        cout << sproperty << " cannot be mortgaged" << endl;
+                    if (imprCount > 0) {
+                        cout << sproperty << " cannot be mortgaged, as it has improvements." << endl;
+                    } else if (imprCount < 0) {
+                        cout << sproperty << " cannot be mortgaged, as it is already mortgaged." << endl;
                     }
                     else {
                         game.parseMsg(currentp->mortgage(sproperty));
