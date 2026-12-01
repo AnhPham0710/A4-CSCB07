@@ -40,9 +40,9 @@ string CampusBuilding::updateImprovementCount(int newCount) {
     int cost = diff * improvementCost;
     setImprovementCount(newCount);
     if (cost < 0) {
-        return "payment Bank " + getOwner() + " " + to_string(cost / -2);
+        return "payment BANK " + getOwner() + " " + to_string(cost / -2);
     }
-    return "payment " + getOwner() + " Bank " + to_string(cost);
+    return "payment " + getOwner() + " BANK " + to_string(cost);
 }
 
 int CampusBuilding::getImprovementCost() const {

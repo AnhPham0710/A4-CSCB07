@@ -9,7 +9,7 @@ string Osap::onLandMessage(string player) {
 
 string Osap::landed(string player) {
     // house rules could double that
-    return "payment Bank "
+    return "payment BANK "
            + player
            + " "
            + to_string(osapGrant);

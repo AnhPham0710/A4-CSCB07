@@ -29,13 +29,13 @@ string Property::assignOwner(string player) {
 string Property::mortgage() {
     if (improvementCount > 0) throw logic_error("cannot mortgage property with improvements");
     improvementCount = -1;
-    return "payment Bank " + owner + " " + to_string(price*MORTGAGE_RATE);
+    return "payment BANK " + owner + " " + to_string(price*MORTGAGE_RATE);
 }
 
 string Property::unmortgage() {
     improvementCount = 0;
     int cost = price * (MORTGAGE_RATE + UNMORTGAGE_TAX);
-    return "payment " + owner + " Bank " + to_string(cost);
+    return "payment " + owner + " BANK " + to_string(cost);
 }
 
 string Property::getOwner() const {
@@ -64,7 +64,7 @@ void Property::updateOwnCount(int newCount) {
 
 string Property::onLandMessage(string player) {
     string message = player + " landed on ";
-    if (owner == "Bank") {
+    if (owner == "BANK") {
         message += "an unowned ";
     } else if (owner == player) {
         message += "their own ";
@@ -76,6 +76,6 @@ string Property::onLandMessage(string player) {
 }
 
 string Property::landed(string player) {
-    if (owner == "Bank") return "property " + player + " " + to_string(price);
+    if (owner == "BANK") return "property " + player + " " + to_string(price);
     return "";
 }

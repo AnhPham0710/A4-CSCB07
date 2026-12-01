@@ -16,7 +16,7 @@ protected:
 
 public:
     Property(int position, string name,
-             int price, string owner = "Bank",
+             int price, string owner = "BANK",
              int improvementCount = 0);
     ~Property();
     // assumes transaction has been made, returns mortgaged if mortgaged,

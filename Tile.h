@@ -25,7 +25,7 @@ public:
     // property A 300 -> A landed on an unowned property, and may either buy it for 300 or put it up for auction
     // athletic 4 5 10 A B -> A landed on athletic facility, rolled a 4 and 5, and must pay $9*10 to B.
     // (The following are returned by other functions),
-    // mortgaged 300 -> Recipient may keep the property mortgaged by paying $300 to Bank,
+    // mortgaged 300 -> Recipient may keep the property mortgaged by paying $300 to BANK,
     virtual string landed(string player) = 0;
 };
 

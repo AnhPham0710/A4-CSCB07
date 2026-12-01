@@ -17,7 +17,7 @@ public:
                    string monopolyBlock,
                    int improvementCost,
                    vector<int> &rent,
-                   string owner = "Bank",
+                   string owner = "BANK",
                    int improvementCount = 0);
     string landed(string player) override;
     // assumes payment has not been completed yet,

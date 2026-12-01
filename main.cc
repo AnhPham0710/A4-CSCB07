@@ -295,8 +295,8 @@ void newGame() {
                     isDuplicate = true;
                 }
             }
-            if (playerName == "Bank") {
-                cout << "You cannot be the Bank." << endl;
+            if (playerName == "BANK") {
+                cout << "You cannot be the BANK." << endl;
                 isDuplicate = true;
             }
         } while (isDuplicate);
@@ -330,10 +330,10 @@ void parseMsg(string msg, Player *cur) {
             cin >> choice;
         }
         if (choice == 'a') {
-            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cash));
+            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cash));
         } else {
             int cost = cur->getWorth() / 100 * percent;
-            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cost));
+            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
         }
         return;
     }
@@ -354,7 +354,7 @@ void parseMsg(string msg, Player *cur) {
         if (choice == 'a') {
             auction(target);
         } else {
-            game->parseMsg("payment " + cur->getName() + " Bank " + to_string(cost));
+            game->parseMsg("payment " + cur->getName() + " BANK " + to_string(cost));
             cur->receiveProperty(target);
         }
         return;
@@ -390,6 +390,6 @@ void auction(Property *prop) {
     }
     cout << auctionGroup.getCurrent() << " won " << prop->getName() << " for $" << price << "!" << endl;
     Player *p = game->findPlayer(auctionGroup.getCurrent());
-    game->parseMsg("payment " + p->getName() + " Bank " + to_string(price));
+    game->parseMsg("payment " + p->getName() + " BANK " + to_string(price));
     p->receiveProperty(prop);
 }

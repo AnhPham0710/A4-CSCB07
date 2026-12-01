@@ -35,7 +35,7 @@ string ArtsAdmin::landed(string player) {
         if (rand >= probabilities[i]) {
             rand -= probabilities[i];
         } else {
-            message += "payment Bank " + player + " "
+            message += "payment BANK " + player + " "
                         + to_string(money[i]);
             return message;
         }

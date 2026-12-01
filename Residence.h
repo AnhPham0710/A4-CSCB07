@@ -12,7 +12,7 @@ public:
     Residence(int position, int price,
               string name,
               vector<int> &costs,
-              string owner = "Bank",
+              string owner = "BANK",
               int improvementCount = 0);
     string landed(string player) override;
 };

@@ -9,5 +9,5 @@ string CoOpFee::onLandMessage(string player) {
 }
 
 string CoOpFee::landed(string player) {
-    return "payment " + player + " Bank " + to_string(fee);
+    return "payment " + player + " BANK " + to_string(fee);
 }

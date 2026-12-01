@@ -10,7 +10,7 @@
 #include <sstream>
 
 Game::Game():
-        bank{Player("Bank", '@', 999, 9999999)},
+        bank{Player("BANK", '@', 999, 9999999)},
         tiles{makeBoard()},
         totalActiveCups{0},
         doubles{0},
@@ -30,7 +30,7 @@ Game::Game(CyclicList<Player> playerlist,
            bool gameOver,
            ostream &out)
     : playerlist{std::move(playerlist)},
-      bank{Player("Bank", '@', 999, 9999999)},
+      bank{Player("BANK", '@', 999, 9999999)},
       tiles{std::move(tiles)},
       managers{std::move(managers)},
       totalActiveCups{totalActiveCups},
@@ -43,7 +43,7 @@ Game::~Game() {}
 
 // helper to find bank or other players
 Player *Game::resolvePlayer(const string &name) {
-    if (name == "Bank") {
+    if (name == "BANK") {
         return &bank;
     }
     return findPlayer(name);
@@ -64,7 +64,7 @@ vector<Property*> Game::bankrupt() {
     // sell all improvements at half price that will goes to the creditor
     for (Property *p : debtor.getProperties()) {
         if (auto *cb = dynamic_cast<CampusBuilding*>(p); cb && cb->getImprovementCount() > 0) {
-            string r = cb->updateImprovementCount(0);            // "payment Bank <owner> <refund>"
+            string r = cb->updateImprovementCount(0);            // "payment BANK <owner> <refund>"
             int refund = stoi(r.substr(r.rfind(' ') + 1));
             debtor.changeMoney(refund);
             out << "Improvements on " << cb -> getName() << " sold for $" << refund << "." << endl;
@@ -76,7 +76,7 @@ vector<Property*> Game::bankrupt() {
 
     // transfer tims cup accordingly
     int cups = debtor.getTimsCup();
-    if (d.creditor == "Bank") {
+    if (d.creditor == "BANK") {
         totalActiveCups -= cups;
     }
     else {
@@ -213,14 +213,14 @@ string Game::parseMsg(string msg) {
         Player *A = findPlayer(nameA);
         Player *B = findPlayer(nameB);
         if (A == nullptr) {
-            if (nameA == "Bank") {
+            if (nameA == "BANK") {
                 A = &bank;
             } else {
                 throw logic_error("An inexistent player (" + nameA + ") was asked to pay money");
             }
         }
         if (B == nullptr) {
-            if (nameB == "Bank") {
+            if (nameB == "BANK") {
                 B = &bank;
             } else {
                 throw logic_error("An inexistent player (" + nameB + ") was paid");
@@ -401,7 +401,7 @@ void Game::buyCoffee() {
     out << A.getName() << " waited enough and bought coffee." << endl;
     A.updateTimsStatus(false);
     TimsLine *tl = dynamic_cast<TimsLine*>(tiles[A.getPosition()].get());
-    parseMsg("payment " + A.getName() + " Bank " + to_string(tl->getCoffeeCost()));
+    parseMsg("payment " + A.getName() + " BANK " + to_string(tl->getCoffeeCost()));
 }
 
 void Game::improve(string propname, int amount) {
