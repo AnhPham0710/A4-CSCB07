@@ -276,6 +276,10 @@ void newGame() {
         cin >> playerName;
         cout << "Choose your character: ";
         cin >> character; // TODO: character should be limited to those in specs
+        if (!checkChar(character)){
+            cout << "Please choose a valid character: ";
+            cin >> character;
+        }
         bool isDuplicate = false;
         do {
             isDuplicate = false;

@@ -222,3 +222,13 @@ vector<unique_ptr<PropertyManager>> makeManagers(const vector<unique_ptr<Tile>> 
 
     return managers;
 }
+
+bool checkChar (const char &character){
+    vector<char> valid = {'R', 'B', 'D', 'P', 'S', '$', 'L', 'H'};
+    for (size_t i = 0; i < valid.size(); ++i ){
+        if (character == valid [i]){
+            return true;
+        }
+    }
+    return false;
+}

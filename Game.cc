@@ -246,7 +246,7 @@ string Game::parseMsg(string msg) {
             }
         } else {
             if (asset < -money) {
-                setDebtContract(nameb, nameA, -money - asset);
+                setDebtContract(nameB, nameA, -money - asset);
                 out << nameB << " paid " << nameA << " $" << asset << " and is now indebted to " << nameB << " for $" << -money - asset << endl;
             }
             else {

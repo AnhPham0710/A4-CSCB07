@@ -21,4 +21,6 @@ vector<unique_ptr<Tile>> makeBoard();
 
 vector<unique_ptr<PropertyManager>> makeManagers(const vector<unique_ptr<Tile>> &board);
 
+bool checkChar (const char &character);
+
 #endif
