@@ -165,7 +165,8 @@ int main(int argc, char ** argv) {
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
                 if (game -> checkOwnership(currentp, sproperty)) {
-                    if (!game -> canMortgage(sproperty)) {
+                    int imprCount = dynamic_cast<Property*>(game -> getStateTiles()[game -> findTilePos(sproperty)].get()) -> getImprovementCount();
+                    if (imprCount != 0) {
                         cout << sproperty << " cannot be mortgaged" << endl;
                     }
                     else {
@@ -184,8 +185,9 @@ int main(int argc, char ** argv) {
                 cin >> sproperty;
                 // check if the chosen property can be unmortgaged
                 if (game -> checkOwnership(currentp, sproperty)) {
-                    if (!game -> canUnmortgage(sproperty)) {
-                        cout << sproperty << " cannot be mortgaged" << endl;
+                    int imprCount = dynamic_cast<Property*>(game -> getStateTiles()[game -> findTilePos(sproperty)].get()) -> getImprovementCount();
+                    if (imprCount != -1) {
+                        cout << sproperty << " cannot be unmortgaged" << endl;
                     }
                     else {
                         game->parseMsg(cout, currentp->unmortgage(sproperty));
