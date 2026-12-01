@@ -3,7 +3,6 @@
 #include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
-#include "CampusBuilding.h"
 
 #include <iostream>
 #include <sstream>
@@ -297,10 +296,10 @@ void newGame() {
         cin >> playerName;
         cout << "Choose your character: ";
         cin >> character;
-        if (!checkChar(character)){
-            cout << "Please choose a valid character: ";
-            cin >> character;
-        }
+        // if (!checkChar(character)){
+        //     cout << "Please choose a valid character: ";
+        //     cin >> character;
+        // }
         bool isDuplicate = false;
         do {
             isDuplicate = false;

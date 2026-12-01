@@ -431,7 +431,7 @@ void Game::buyCoffee() {
 void Game::improve(string propname, int amount) {
     int pos = findTilePos(propname);
     CampusBuilding *cb = dynamic_cast<CampusBuilding*>(tiles[pos].get());
-    if (cb == nullptr) throw runtime_error(propname + "cannot be improved.");
+    if (cb == nullptr) throw runtime_error(propname + " cannot be improved.");
     int currentCount = cb->getImprovementCount();
     string message = cb->updateImprovementCount(currentCount + amount);
     parseMsg(message);
@@ -496,6 +496,7 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
         }
 
         vector<unique_ptr<Tile>> tiles = makeBoard();
+        vector<unique_ptr<PropertyManager>> managers = makeManagers(tiles);
 
 
         // since the save file requires properties to be named in order, we can just
@@ -513,7 +514,18 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             while (tiles[index]->getName() != tilename) ++index;
             Property* p = dynamic_cast<Property*>(tiles[index].get());
             if (p == nullptr) throw runtime_error("could not read the line (is it not a property?): " + line);
-            if (owner != "BANK") p->assignOwner(owner);
+            if (owner != "BANK") {
+                auto it = list.begin();
+                for (int i = 0; i < list.size(); ++i, ++it) {
+                    if ((*it).getName() == owner) {
+                        (*it).receiveProperty(p);
+                        break;
+                    }
+                }
+            }
+            if (improvement < 0) {
+                p->mortgage();
+            }
             CampusBuilding* cb = dynamic_cast<CampusBuilding*>(p);
             if (cb != nullptr) {
                 if (improvement > 0) {
@@ -522,7 +534,6 @@ istream & operator>>(istream& in, Game& game ) { //still have to add checks for 
             }
 
         }
-        vector<unique_ptr<PropertyManager>> managers = makeManagers(tiles);
         list.advance();
         game = Game{std::move(list), std::move(tiles), std::move(managers)};
     }
