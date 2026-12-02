@@ -51,7 +51,7 @@ int Property::getPlayerOwnCount() const {
 }
 
 int Property::getValue() const {
-    return improvementCount >= 0? price : price/2;
+    return improvementCount >= 0? price : price*MORTGAGE_RATE;
 }
 
 int Property::getPrice() const {

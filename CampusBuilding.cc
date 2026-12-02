@@ -1,4 +1,5 @@
 #include "CampusBuilding.h"
+#include "config.h"
 #include <stdexcept>
 
 CampusBuilding::CampusBuilding(int position, int price,
@@ -36,7 +37,7 @@ string CampusBuilding::updateImprovementCount(int newCount, bool loadingGame) {
     int cost = diff * improvementCost;
     setImprovementCount(newCount);
     if (cost < 0) {
-        return "payment BANK " + getOwner() + " " + to_string(cost / -2);
+        return "payment BANK " + getOwner() + " " + to_string(cost * IMPROVEMENT_SALE_RATE);
     }
     return "payment " + getOwner() + " BANK " + to_string(cost);
 }

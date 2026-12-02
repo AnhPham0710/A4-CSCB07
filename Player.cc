@@ -5,6 +5,7 @@
 
 #include "Player.h"
 #include "CampusBuilding.h"
+#include "config.h"
 
 using namespace std;
 
@@ -44,18 +45,6 @@ int Player::getWorth() const {
         if (p->getImprovementCount() > 0) {
             CampusBuilding *cb = static_cast<CampusBuilding*>(p);
             worth += cb->getImprovementCount() * cb->getImprovementCost();
-        }
-    }
-    return worth;
-}
-
-int Player::getSaleValue() const {
-    int worth = money;
-    for (auto p : ownedProperties) {
-        worth += p->getValue() - p->getPrice()/2;
-        if (p->getImprovementCount() > 0) {
-            CampusBuilding *cb = static_cast<CampusBuilding*>(p);
-            worth += cb->getImprovementCount() * cb->getImprovementCost()/2;
         }
     }
     return worth;
@@ -196,7 +185,7 @@ ostream & operator<<(ostream & out, const Player &p) {
     out << p.getName() << ", money: " << p.getMoney() << ", properties: ";
     for (auto prop : p.getProperties()) {
         out << prop->getName();
-        if (prop->getValue() == prop->getPrice()/2) {
+        if (prop->getValue() == prop->getPrice()*MORTGAGE_RATE) {
             // a weird way to obtain mortgage status
             out << "(M)";
         }
