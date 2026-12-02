@@ -115,7 +115,6 @@ int main(int argc, char ** argv) {
             }
 
             else if (cmd == "trade") { //current player initiates a trade
-                // TODO: trade does not impose the mortgage-trade tax
                 // TODO: should autoreject if other properties of same color have improvements
                 string receiver, give, receive, extra;
                 string line;
@@ -158,8 +157,8 @@ int main(int argc, char ** argv) {
                     continue;
                 }
                 // tax players that are receiving mortgaged property
-                int giveTax = 0;
-                int receiveTax = 0;
+                int giveTax = 0; // tax of property given out
+                int receiveTax = 0; // tax of property received
                 Property *giveProp = nullptr;
                 if (!isNum(give)) {
                     giveProp = findProp(give);
@@ -199,11 +198,12 @@ int main(int argc, char ** argv) {
                 if (response == 'y') {
                     try {
                         currentp->trade(receiverp, give, receive);
+                        // a really patchwork fix, but we're out of time
                         if (giveTax > 0) {
-                            receiverp -> giveMoney(giveTax, game.getBank());
+                            parseMsg("mortgaged " + to_string(giveTax) + " " + give, receiverp);
                         }
                         if (receiveTax > 0) {
-                            currentp -> giveMoney(receiveTax, game.getBank());
+                            parseMsg("mortgaged " + to_string(receiveTax) + " " + receive, currentp);
                         }
                         game.settleDebt();
                         cout << "You have successfully traded with " << receiver << endl;
