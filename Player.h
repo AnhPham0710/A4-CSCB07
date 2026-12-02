@@ -39,8 +39,8 @@ public:
     const vector<Property*> &getProperties() const;
     void changeMoney(int money);
     void giveMoney(int money, Player *receiver);
-    // will update property's ownership
-    void receiveProperty(Property *property);
+    // will update property's ownership, returning a mortgage command if mortgaged
+    string receiveProperty(Property *property);
     // can throw if property is not owned
     void loseProperty(Property *property);
     // can throw if property is not owned, update property's ownership

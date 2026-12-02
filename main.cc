@@ -1,5 +1,6 @@
 #include "CyclicList.h"
 #include "Game.h"
+#include "Property.h"
 #include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
@@ -29,7 +30,6 @@ Property *findProp(const string &s);
 bool isOwner(const string &prop, const string &player);
 bool isImpro(Property *p);
 
-// TODO: landing on mortgaged property makes owner pay you 999999???
 int main(int argc, char ** argv) {
     parseArgs(argc, argv);
     if (!load) newGame();
@@ -43,6 +43,8 @@ int main(int argc, char ** argv) {
         while (turn){
             Player *currentp = &(game.getCurrentPlayer());
             // update the board and print
+            cout << "(press enter to continue) ";
+            cin.ignore(9999, '\n');
             game.notifyObservers();
             display.draw(cout);
             if (currentp->getTimswaiting()) {
@@ -84,14 +86,12 @@ int main(int argc, char ** argv) {
                     cout << currentp->getName() << " has been up for too long. They *need* coffee." << endl;
                     int timsPos = game.findTilePos("Tim's Line");
                     game.parseMsg("move_to " + currentp->getName() + " " + to_string(timsPos));
-                    cin.ignore(9999, '\n');
                     continue;
                 }
                 string msg = game.diceAction(roll1, roll2);
                 parseMsg(msg, currentp);
             }
             else if (cmd == "next") { //current player declaring the end of their turn
-                // TODO: should not allow ending turn if current player is in debt
                 if (game.getCanEndTurn()) {
                     if (game.isInDebt()){
                         cout << "You cannot pass turn while in debt. Please raise funds to pay off debt or declare bankruptcy" << endl;
@@ -268,21 +268,30 @@ int main(int argc, char ** argv) {
                 }
                 cin.ignore(9999, '\n');
             }
-            // TODO: causes "cannot transfer property to self" when liquidating improvements
+
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
-                vector<Property*> auctionProp = game.bankrupt();
+                pair<string, vector<Property*>> results = game.bankrupt();
                 if (game.getGameOver()) {
                     cout << game.getCurrentPlayer().getName() << " wins!" << endl;
                     return 0;
                 }
                 // check if there are properties that needs to be auctioned
-                for (auto p : auctionProp) {
-                    auction(p);
+                if (results.first == "BANK") {
+                    for (auto p : results.second) {
+                        auction(p);
+                    }
+                } else {
+                    Player *creditor = game.findPlayer(results.first);
+                    for (auto p : results.second) {
+                        parseMsg(creditor->receiveProperty(p), creditor);
+                    }
                 }
+                cin.ignore(9999, '\n');
             }
             else if (cmd == "asset"){ //curent player displays their assets
                 cout << *currentp << endl;
+                cin.ignore(9999, '\n');
             }
             else if (cmd == "all"){ //displays the assets of every player
                 const CyclicList<Player> &playerList = game.getStatePlayers();
@@ -290,12 +299,14 @@ int main(int argc, char ** argv) {
                 for (int i = 0; i < playerList.size(); ++i, ++it) {
                     cout << *it;
                 }
+                cin.ignore(9999, '\n');
             }
             else if (cmd == "save"){ //saves current game into a text file
                 string filename;
                 cin >> filename;
                 game.save(filename);
                 cout << "You have successfully saved Game into"  << filename << endl;
+                cin.ignore(9999, '\n');
             }
             else { // invalid command
                 cout << "Invalid command! Please try again."<< endl;
@@ -392,10 +403,11 @@ void parseMsg(string msg, Player *cur) {
         cout << "Would you like to pay (a): $" << cash << ", or (b): ";
         cout << percent << "% of your total worth? a/b: ";
         char choice; cin >> choice;
+        cin.ignore(9999, '\n');
         while (choice != 'a' && choice != 'b') {
             cout << "Choose a or b." << endl;
-            cin.ignore(9999, '\n');
             cin >> choice;
+            cin.ignore(9999, '\n');
         }
         if (choice == 'a') {
             game.parseMsg("payment " + cur->getName() + " BANK " + to_string(cash));
@@ -427,6 +439,31 @@ void parseMsg(string msg, Player *cur) {
         }
         return;
     }
+    if (command == "mortgaged") {
+        int money;
+        string propname;
+        ss >> money >> propname;
+        cout << "'" << cur->getName() << "', would you like to pay (a): $" << money << " to keep " << propname << " mortgaged, or (b): $";
+        cout << money + money * (MORTGAGE_RATE/UNMORTGAGE_TAX) << " to unmortgage it? ";
+        char choice; cin >> choice;
+        while (choice != 'a' && choice != 'b') {
+            cout << "Choose a or b." << endl;
+            cin >> choice;
+            cin.ignore(9999, '\n');
+        }
+        if (choice == 'a') {
+            game.parseMsg("payment " + cur->getName() + " BANK " + to_string(money));
+        } else {
+            string msg;
+            for (auto p : cur->getProperties()) {
+                if (p->getName() == propname) {
+                    msg = p->unmortgage();
+                }
+            }
+            game.parseMsg(msg);
+        }
+        return;
+    }
 }
 
 void auction(Property *prop) {
@@ -440,7 +477,8 @@ void auction(Property *prop) {
     }
     auctionGroup.advance();
     while (auctionGroup.size() > 1) {
-        cout << "\nCurrent auction price is $" << price << "." << endl;
+        cout << "\n" << prop->getName() << " is currently being auctioned." << endl;
+        cout << "Auction price: $" << price << "." << endl;
         cout << auctionGroup.getCurrent() << ", please either raise the bid or drop out." << endl;
         cout << "An invalid input or a price that is <= $" << price << " will cause you to drop out." << endl;
         cout << "Your bid: $";

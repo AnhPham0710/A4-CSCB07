@@ -64,7 +64,7 @@ Player *Game::resolvePlayer(const string &name) {
     return findPlayer(name);
 }
 
-vector<Property*> Game::bankrupt() {
+pair<string, vector<Property*>> Game::bankrupt() {
     if (!debt) {
         out << "You cannot declare bankruptcy as you are not in debt." << endl;
         return {};
@@ -80,11 +80,8 @@ vector<Property*> Game::bankrupt() {
     for (Property *p : debtor.getProperties()) {
         if (auto *cb = dynamic_cast<CampusBuilding*>(p); cb && cb->getImprovementCount() > 0) {
             string r = cb->updateImprovementCount(0); // "payment BANK <owner> <refund>"
-
-            stringstream ss(r);
-            int refund = stoi(r.substr(r.rfind(' ') + 1));
-            debtor.changeMoney(refund);
-            out << "Improvements on " << cb -> getName() << " sold for $" << refund << "." << endl;
+            out << "Improvements on " << cb -> getName() << " were sold: ";
+            parseMsg(r);
         }
     }
 
@@ -104,24 +101,17 @@ vector<Property*> Game::bankrupt() {
 
     // transfer properties
     vector<Property*> props = debtor.getProperties();
-    vector<Property*> auctionProp = {};
+    vector<Property*> returnProp = {};
     for (Property *p : props) {
         bool mortgaged = (p -> getImprovementCount() == -1);
         debtor.loseProperty(p);
-        creditor.receiveProperty(p);
-        p->assignOwner(creditor.getName());
+        returnProp.push_back(p);
 
-        // creditor pays 10% now to keep it mortgaged
+        // bank mortgages for free
         if (&creditor == &bank) {
             if (mortgaged) {
                 p -> unmortgage();
             }
-            auctionProp.push_back(p);
-        }
-        else if (mortgaged) {
-            int fee = static_cast<int>(p -> getPrice() * UNMORTGAGE_TAX);
-            creditor.giveMoney(fee, &bank);
-            out << d.creditor << " paid $" << fee << " to keep " << p->getName() << " mortgaged." << endl;
         }
     }
 
@@ -132,7 +122,7 @@ vector<Property*> Game::bankrupt() {
     notifyObservers();
 
     out << "The player [" << d.debtor << "] is now removed from the game." << endl;
-    return auctionProp;
+    return make_pair(d.creditor, returnProp);
 }
 
 void Game::setDebtContract(const string &debtor, const string &creditor, int amount) {

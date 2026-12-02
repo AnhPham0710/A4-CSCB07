@@ -1,0 +1,32 @@
+3
+B B 0 0 0
+C C 0 0 0
+A A 0 999999 39
+CH A 5
+HH A 5
+JF A -1
+LLB A 5
+DMG A 5
+ML A 5
+CF A 5
+AQ A -1
+UMG A 5
+BD A 5
+HC A 5
+HW A 5
+BV A 4
+AC A 3
+IC A 2
+HL A 1
+IA A 0
+ASP A -1
+EV A -1
+SY A 0
+TC A -1
+ETP A 1
+IH C 2
+KW C 3
+AM C 4
+KOA C -1
+SW B 5
+MP B -1

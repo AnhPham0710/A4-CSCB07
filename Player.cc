@@ -82,9 +82,9 @@ void Player::giveMoney(int money, Player *receiver) {
     receiver->changeMoney(money);
 }
 
-void Player::receiveProperty(Property *property) {
+string Player::receiveProperty(Property *property) {
     ownedProperties.push_back(property);
-    property->assignOwner(playerName);
+    return property->assignOwner(playerName);
 }
 
 void Player::loseProperty(Property *property) {
