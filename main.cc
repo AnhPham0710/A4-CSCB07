@@ -52,6 +52,9 @@ int main(int argc, char ** argv) {
                 cout << "Note, you have " << currentp->getTimsCup() << " cups available. Type <cup> to use a cup and get out of the line." << endl;
                 cout << "You can also type <pay> to buy a coffee and leave." << endl << endl;
             }
+            if (game.isInDebt()) {
+                cout << "Note, you are currently $" << game.debtAmount() << " in debt. You must resolve this before continuing." << endl << endl;
+            }
             cout << "Please enter valid command, '" << currentp -> getName() <<"' : ";
             cin >> cmd;
             if (cin.fail() || cmd == "quit" ) { // Game ends when EOF or command quit
@@ -102,8 +105,9 @@ int main(int argc, char ** argv) {
                     break;
                 }
                 else {
-                    cout << "Please roll the dice before using the 'next' command"<< endl;
+                    cout << "Please roll the dice before using the 'next' command" << endl;
                 }
+                cin.ignore(9999, '\n');
             }
 
             else if (cmd == "trade") { //current player initiates a trade

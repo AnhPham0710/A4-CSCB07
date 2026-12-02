@@ -232,6 +232,7 @@ string Game::parseMsg(string msg) {
             swap(nameA, nameB);
             money = -money;
         }
+        // TODO: catch payments to B if B is in debt to instead pay off debt
         asset = A -> getMoney();
         if (asset < money) {
             setDebtContract(nameA, nameB, money - asset);
