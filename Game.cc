@@ -144,14 +144,6 @@ void Game::nextPlayer(){
     doubles = 0;
 }
 
-int Game::getTotalCups(){
-    return this->totalActiveCups;
-}
-
-void Game::setTotalCups(int newCount) {
-    totalActiveCups = newCount;
-}
-
 string Game::diceAction(int roll1, int roll2) {
     Player &A = getCurrentPlayer();
     int die1 = diceRoll();

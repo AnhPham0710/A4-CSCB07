@@ -57,8 +57,6 @@ class Game: public Subject {
         vector<Property*> bankrupt();
         // throws a runtime_error if player did not throw dice yet
         void nextPlayer();
-        int getTotalCups();
-        void setTotalCups(int newCount);
         // rolls the dice for player, prints the on-land message,
         // and returns "commands" that main needs to parse
         string diceAction(int roll1 = 0, int roll2 = 0);
