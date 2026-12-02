@@ -79,6 +79,10 @@ class Game: public Subject {
         void buyCoffee();
         // throws runtime_error if improve fails
         void improve(string propname, int amount);
+        bool isInDebt() const;
+        int debtAmount() const;
+        // if amount is greater than the amount owed, it will just pay off accordingly
+        void payDebt(int amount);
 };
 
 std::istream & operator>>(std::istream& in, Game& game );

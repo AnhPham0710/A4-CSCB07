@@ -439,6 +439,30 @@ void Game::improve(string propname, int amount) {
     parseMsg(message);
 }
 
+bool Game::isInDebt() const {
+    if (debt) {
+        return true;
+    }
+    return false;
+}
+
+int Game::debtAmount() const {
+    if (debt) {
+        return debt -> amount;
+    }
+    return -1;
+}
+
+void Game::payDebt(int amount) {
+    resolvePlayer(debt -> debtor)->giveMoney(amount, resolvePlayer(debt -> creditor));
+    if (amount < debt -> amount) {
+        debt -> amount -= amount;
+    }
+    else {
+        debt.reset();
+    }
+}
+
 // note: we are currently hardcoding the positions, but we can worry about fixing that later
 // specific game values are also hardcoded
 // however, should we change this, OSAP should always be 0

@@ -88,6 +88,10 @@ int main(int argc, char ** argv) {
             else if (cmd == "next") { //current player declaring the end of their turn
                 // TODO: should not allow ending turn if current player is in debt
                 if (game.getCanEndTurn()) {
+                    if (game.isInDebt()){
+                        cout << "You cannot pass turn while in debt. Please raise funds to pay off debt or declare bankruptcy" << endl;
+                        continue;
+                    }
                     game.nextPlayer();
                     count = 0;
                     break;
@@ -248,6 +252,35 @@ int main(int argc, char ** argv) {
                 // check if there are properties that needs to be auctioned
                 for (auto p : auctionProp) {
                     auction(p);
+                }
+            }
+            else if (cmd == "debt") { // player attempts to pay off debt
+                // check if player is in debt
+                string payAmount;
+                cin >> payAmount;
+                int debtAmount = game.debtAmount();
+                if (debtAmount == -1) {
+                    cout << "You are currently not in debt." << endl;
+                    continue;
+                }
+                if (!isNum(payAmount) || stoi(payAmount) == 0) {
+                    cout << "Please enter valid amount to pay." << endl;
+                    continue;
+                }
+                else if (currentp -> getMoney() < stoi(payAmount)) {
+                    cout << "You currently do not have $" << payAmount << "." << endl;
+                    continue;
+                }
+                // resolve payment accordingly
+                int debtPay = min(stoi(payAmount), debtAmount);
+                game.payDebt(debtPay);
+                // check debtAmount after payment has been made
+                debtAmount = game.debtAmount();
+                if (debtAmount == -1) {
+                    cout << "Congratulations, you have fully paid off your debt!" << endl;
+                }
+                else {
+                    cout << "You still owe $" << debtAmount << "." << endl;
                 }
             }
             else if (cmd == "asset"){ //curent player displays their assets
