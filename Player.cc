@@ -137,7 +137,7 @@ void Player::trade(Player *other, const string &give, const string &receive) {
     }
     else if (giveCheck) {
         // check if the other player has the property
-        other->giveProperty(findProperty(receive), this);
+        other->giveProperty(other->findProperty(receive), this);
         giveMoney(stoi(give), other);
     }
     else if (receiveCheck) {

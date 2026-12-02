@@ -98,7 +98,6 @@ int main(int argc, char ** argv) {
 
             else if (cmd == "trade") { //current player initiates a trade
                 // TODO: trade does not impose the mortgage-trade tax
-                // TODO: trade looks at the wrong player for
                 // TODO: should autoreject if other properties of same color have improvements
                 string receiver, give, receive, extra;
                 string line;
