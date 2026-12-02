@@ -211,6 +211,11 @@ string Game::parseMsg(string msg) {
         ss >> nameA >> nameB >> money;
         Player *A = findPlayer(nameA);
         Player *B = findPlayer(nameB);
+        if (money < 0) {
+            swap(A, B);
+            swap(nameA, nameB);
+            money = -money;
+        }
         if (A == nullptr) {
             if (nameA == "BANK") {
                 A = &bank;
@@ -226,14 +231,7 @@ string Game::parseMsg(string msg) {
             }
         }
         // check if the payer is going in debt
-        int asset = 0;
-        if (money < 0) {
-            swap(A, B);
-            swap(nameA, nameB);
-            money = -money;
-        }
-        // TODO: catch payments to B if B is in debt to instead pay off debt
-        asset = A -> getMoney();
+        int asset = A -> getMoney();
         if (asset < money) {
             setDebtContract(nameA, nameB, money - asset);
             out << nameA << " paid " << nameB << " $" << asset << " and is now indebted to " << nameB << " for $" << money - asset << endl;

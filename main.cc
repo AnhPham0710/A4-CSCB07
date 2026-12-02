@@ -53,7 +53,10 @@ int main(int argc, char ** argv) {
                 cout << "You can also type <pay> to buy a coffee and leave." << endl << endl;
             }
             if (game.isInDebt()) {
-                cout << "Note, you are currently $" << game.debtAmount() << " in debt. You must resolve this before continuing." << endl << endl;
+                game.payDebt(currentp->getMoney());
+                if (game.debtAmount() > 0) {
+                    cout << "Note, you are currently $" << game.debtAmount() << " in debt. You must resolve this before continuing." << endl << endl;
+                }
             }
             cout << "Please enter valid command, '" << currentp -> getName() <<"' : ";
             cin >> cmd;
@@ -98,6 +101,7 @@ int main(int argc, char ** argv) {
                 if (game.getCanEndTurn()) {
                     if (game.isInDebt()){
                         cout << "You cannot pass turn while in debt. Please raise funds to pay off debt or declare bankruptcy" << endl;
+                        cin.ignore(9999, '\n');
                         continue;
                     }
                     game.nextPlayer();
@@ -259,7 +263,6 @@ int main(int argc, char ** argv) {
                 }
             }
             else if (cmd == "mortgage"){ //current player attempts to mortgage one of their properties
-                // TODO: mortgage should not be possible if other properties of same color have improvements
                 string sproperty;
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
