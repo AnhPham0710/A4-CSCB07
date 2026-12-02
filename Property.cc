@@ -1,5 +1,5 @@
 #include "Property.h"
-#include "util.h"
+#include "config.h"
 #include <stdexcept>
 
 void Property::setImprovementCount(int newCount) {
@@ -71,11 +71,17 @@ string Property::onLandMessage(string player) {
     } else {
         message += owner + "'s ";
     }
-    message += getName() + ".";
+    message += getName() + ". ";
+    if (improvementCount == -1 && owner != player) {
+        message += "It was mortgaged, so nothing happened.";
+    }
     return message;
 }
 
 string Property::landed(string player) {
     if (owner == "BANK") return "property " + player + " " + to_string(price);
+    if (getOwner() == player || improvementCount == -1) {
+        return "nothing happens"; // won't get parsed
+    }
     return "";
 }

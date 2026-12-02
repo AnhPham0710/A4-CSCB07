@@ -18,10 +18,6 @@ string CampusBuilding::landed(string player) {
     string message = Property::landed(player);
     if (message != "") return message;
 
-    if (getOwner() == player) {
-        return "";
-    }
-
     int improvs = getImprovementCount();
     bool monopoly = getPlayerOwnCount() == monopolyThreshold;
     int cost = rent[improvs];

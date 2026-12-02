@@ -2,6 +2,7 @@
 #include "PropertyManager.h"
 #include "TimsLine.h"
 #include "util.h"
+#include "config.h"
 #include "Osap.h"
 #include "CampusBuilding.h"
 

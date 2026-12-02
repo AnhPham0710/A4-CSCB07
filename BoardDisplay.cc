@@ -2,6 +2,7 @@
 #include "BoardDisplay.h"
 #include "CampusBuilding.h"
 #include "util.h"
+#include "config.h"
 
 using namespace std;
 
@@ -41,20 +42,15 @@ void BoardDisplay::notify(){
 
     const vector<unique_ptr<Tile>> &tiles = game.getStateTiles();
     for (size_t pos = 0; pos < tiles.size(); ++pos) {
-        CampusBuilding *c = dynamic_cast<CampusBuilding*>(tiles[pos].get());
-        if (c != nullptr) {
-            improvements[pos] = c->getImprovementCount();
+        Property *p = dynamic_cast<Property*>(tiles[pos].get());
+        if (p != nullptr) {
+            improvements[pos] = p->getImprovementCount();
         } else {
             improvements[pos] = 0;
         }
     }
 }
 
-// fields for board/tile parameter
-const int tileWidth = 8; // should be higher than 7
-const int tileHeight = 5; // should be higher than 4
-const int verticalTiles = 11;
-const int horizontalTiles = 11;
 int totalTiles = 2 * ((verticalTiles - 1) + (horizontalTiles - 1));
 
 // helper function to draw empty board
@@ -198,9 +194,9 @@ ostream & BoardDisplay::draw(ostream & out){
         if (improvements[tile] != 0) {
             positionCalc(tile, row, col);
             if (improvements[tile] < 0) {
-                newBoard[row][col] = '(';
-                newBoard[row][col+1] = 'M';
-                newBoard[row][col+2] = ')';
+                newBoard[row][col+tileWidth-4] = '(';
+                newBoard[row][col+tileWidth-3] = 'M';
+                newBoard[row][col+tileWidth-2] = ')';
             }
             for (int imprCount = 0; imprCount < improvements[tile]; ++ imprCount) {
                 newBoard[row][col + imprCount] = 'I';

@@ -12,10 +12,6 @@ string Residence::landed(string player) {
     string message = Property::landed(player);
     if (message != "") return message;
 
-    if (getOwner() == player) {
-        return "";
-    }
-
     return "payment " + player + " " + getOwner() + " "
             + to_string(costs[getPlayerOwnCount()]);
 }

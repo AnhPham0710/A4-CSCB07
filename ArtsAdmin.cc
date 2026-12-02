@@ -1,5 +1,6 @@
 #include "ArtsAdmin.h"
 #include "util.h"
+#include "config.h"
 #include <stdexcept>
 
 ArtsAdmin::ArtsAdmin(int position,

@@ -126,7 +126,6 @@ Property* Player::findProperty(const string &s) {
     throw invalid_argument(playerName + " does not own " + s + "!");
 }
 
-// TODO: auto-reject trades that a player cannot afford
 void Player::trade(Player *other, const string &give, const string &receive) {
     // check if the given inputs are numbers
     bool giveCheck = numCheck(give);

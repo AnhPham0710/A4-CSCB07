@@ -1,5 +1,6 @@
 #include "StudentCentre.h"
 #include "util.h"
+#include "config.h"
 #include <stdexcept>
 
 StudentCentre::StudentCentre(

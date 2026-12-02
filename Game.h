@@ -1,14 +1,15 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include "CyclicList.h"
+#include "Player.h"
+#include "PropertyManager.h"
+#include "Subject.h"
+#include "Tile.h"
+
 #include <memory>
 #include <vector>
-#include "PropertyManager.h"
 #include <optional>
-#include "Tile.h"
-#include "Player.h"
-#include "CyclicList.h"
-#include "Subject.h"
 
 class Game: public Subject {
     CyclicList<Player> playerlist;

@@ -3,6 +3,7 @@
 #include "PropertyManager.h"
 #include "util.h"
 #include "BoardDisplay.h"
+#include "config.h"
 
 #include <iostream>
 #include <sstream>
@@ -28,7 +29,7 @@ Property *findProp(const string &s);
 bool isOwner(const string &prop, const string &player);
 bool isImpro(Property *p);
 
-
+// TODO: landing on mortgaged property makes owner pay you 999999???
 int main(int argc, char ** argv) {
     parseArgs(argc, argv);
     if (!load) newGame();
@@ -236,6 +237,7 @@ int main(int argc, char ** argv) {
                 }
                 cin.ignore(9999, '\n');
             }
+            // TODO: causes "cannot transfer property to self" when liquidating improvements
             else if (cmd == "bankrupt"){ //current player decleares bankruptcy
                 // changed bankrupt to handle asset liquidation, transfer of property ownerships and turn advancement
                 vector<Property*> auctionProp = game.bankrupt();
@@ -335,7 +337,7 @@ void newGame() {
                 isDuplicate = true;
             }
         } while (isDuplicate);
-        unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, 1500);
+        unique_ptr<Player> p = make_unique<Player>(playerName, character, 0, PLAYER_STARTING_MONEY);
         playerList.add(std::move(p));
     }
 

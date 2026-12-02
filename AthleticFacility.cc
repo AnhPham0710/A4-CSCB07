@@ -14,10 +14,6 @@ string AthleticFacility::landed(string player) {
     string message = Property::landed(player);
     if (message != "") return message;
 
-    if (getOwner() == player) {
-        return "";
-    }
-
     int roll1 = diceRoll();
     int roll2 = diceRoll();
 
