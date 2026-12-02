@@ -248,7 +248,6 @@ int main(int argc, char ** argv) {
 
                 if (choice == "sell") {
                     amount = -amount;
-                    game.settleDebt();
                 }
                 else if (choice != "buy") {
                     cout << choice << " is neither <buy> nor <sell>." << endl;

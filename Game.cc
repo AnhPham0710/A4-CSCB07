@@ -189,6 +189,8 @@ int Game::movePlayer(Player &A, int dist) {
     return newPos;
 }
 
+void settleDebt();
+
 string Game::parseLand(int pos) {
     out << tiles[pos]->onLandMessage(getCurrentPlayer().getName()) << endl;
 
@@ -236,10 +238,12 @@ string Game::parseMsg(string msg) {
             setDebtContract(nameA, nameB, money - asset);
             out << nameA << " paid " << nameB << " $" << asset << " and is now indebted to " << nameB << " for $" << money - asset << endl;
             A->giveMoney(asset, B);
+            settleDebt();
         }
         else {
             out << nameA << " paid " << nameB << " $" << money << endl;
             A->giveMoney(money, B);
+            settleDebt();
         }
         return "";
     }
@@ -463,7 +467,7 @@ void Game::settleDebt() {
 
     string creditor = debt->creditor;
     payDebt(pay);
-    out << debtor->getName() << "Paid $" << pay << " toward the debt owed to " << creditor << ".";
+    out << debtor->getName() << " paid $" << pay << " toward the debt owed to " << creditor << ".";
     if (debt) {
         out << " Still owes $" << debt->amount << "." << endl;
     }
