@@ -448,6 +448,10 @@ void Game::payDebt(int amount) {
     }
 }
 
+Player *Game::getBank() {
+    return &bank;
+}
+
 void Game::settleDebt(ostream &out) {
     if (!debt) {
         return;

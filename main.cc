@@ -131,6 +131,10 @@ int main(int argc, char ** argv) {
                     cout << "The player you are trying to trade with does not exist." << endl;
                     continue;
                 }
+                if (receiverp == currentp) {
+                    cout << "You cannot trade against yourself, " << receiver << "." << endl;
+                    continue;
+                }
                 // check what the player is offering is valid
                 if (isNum(give) && isNum(receive)) {
                     cout << "Trade does not allow exchange of money." << endl;
@@ -149,6 +153,35 @@ int main(int argc, char ** argv) {
                     cout << "Trade of improved property is forbidden." << endl;
                     continue;
                 }
+                // tax players that are receiving mortgaged property
+                int giveTax = 0;
+                int receiveTax = 0;
+                Property *giveProp = nullptr;
+                if (!isNum(give)) {
+                    giveProp = findProp(give);
+                    if (giveProp -> getImprovementCount() == -1) {
+                        giveTax = giveProp -> getPrice() * UNMORTGAGE_TAX;
+                    }
+                }
+                Property *receiveProp = nullptr;
+                if (!isNum(receive)) {
+                    receiveProp = findProp(receive);
+                    if (receiveProp -> getImprovementCount() == -1) {
+                        receiveTax = receiveProp -> getPrice() * UNMORTGAGE_TAX;
+                    }
+                }
+                if (giveTax > 0 || receiveTax > 0) {
+                    int givePay = isNum(give) ? stoi(give) : 0;
+                    int receivePay = isNum(receive) ? stoi(receive) : 0;
+                    if (receiverp -> getMoney() < giveTax + receivePay) {
+                        cout << receiver << " cannot pay mortgage tax." << endl;
+                        continue;
+                    }
+                    if (currentp -> getMoney() < receiveTax + givePay) {
+                        cout << currentp -> getName() << " cannot pay mortgage tax." << endl;
+                        continue;
+                    }
+                }
                 // confirm acceptance of trade request
                 char response;
                 cout << "Player '" << receiver << "', do you agree with the above trade? (y/n) ";
@@ -156,6 +189,12 @@ int main(int argc, char ** argv) {
                 if (response == 'y') {
                     try {
                         currentp->trade(receiverp, give, receive);
+                        if (giveTax > 0) {
+                            receiverp -> giveMoney(giveTax, game.getBank());
+                        }
+                        if (receiveTax > 0) {
+                            currentp -> giveMoney(receiveTax, game.getBank());
+                        }
                         game.settleDebt(cout);
                         cout << "You have successfully traded with " << receiver << endl;
                     } catch (const invalid_argument &e) {

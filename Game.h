@@ -82,6 +82,7 @@ class Game: public Subject {
         // if amount is greater than the amount owed, it will just pay off accordingly
         void payDebt(int amount);
         void settleDebt(ostream &out);
+        Player *getBank();
 };
 
 std::istream & operator>>(std::istream& in, Game& game );
