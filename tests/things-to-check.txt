@@ -8,7 +8,7 @@ does landing on campus buildings work?
 
 does auction work? (tested)
 
-when trade is being done on 2 properties, the check for ownership for both properties is done on the player calling it, causeing trade failure
+when trade is being done on 2 properties, the check for ownership for both properties is done on the player calling it, causeing trade failure (tested)
 
 do improvements work?
 - cannot buy improvements when mortgaged (tested)
