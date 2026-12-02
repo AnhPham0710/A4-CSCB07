@@ -89,7 +89,7 @@ string Player::receiveProperty(Property *property) {
 
 void Player::loseProperty(Property *property) {
     auto location = find(ownedProperties.begin(), ownedProperties.end(), property);
-    if (location == ownedProperties.end()) throw invalid_argument(playerName + "does not own" + property->getName());
+    if (location == ownedProperties.end()) throw invalid_argument(playerName + " does not own " + property->getName());
     ownedProperties.erase(location);
 }
 
@@ -134,7 +134,7 @@ void Player::trade(Player *other, const string &give, const string &receive) {
         other->giveMoney(stoi(receive), this);
     }
     else {
-        Property *recTile = findProperty(receive);
+        Property *recTile = other -> findProperty(receive);
         Property *giveTile = findProperty(give);
         giveProperty(giveTile, other);
         other->giveProperty(recTile, this);
