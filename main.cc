@@ -43,7 +43,7 @@ int main(int argc, char ** argv) {
         while (turn){
             Player *currentp = &(game.getCurrentPlayer());
             // update the board and print
-            cout << "(press enter to continue) ";
+            cout << "(press enter to continue) " << endl;
             cin.ignore(9999, '\n');
             game.notifyObservers();
             display.draw(cout);
@@ -182,8 +182,14 @@ int main(int argc, char ** argv) {
                         continue;
                     }
                 }
+                if (receiveTax > 0) {
+                    cout << "Player '" << currentp -> getName() << "' you will be taxed $" << receiveTax << " for receiving mortgaged property." << endl;
+                }
                 // confirm acceptance of trade request
                 char response;
+                if (giveTax > 0) {
+                    cout << "Player '" << receiver << "', you will be taxed $" << giveTax << " for receiving mortgaged property. " << endl;
+                }
                 cout << "Player '" << receiver << "', do you agree with the above trade? (y/n) ";
                 cin >> response; cin.ignore(9999, '\n');
                 if (response == 'y') {
