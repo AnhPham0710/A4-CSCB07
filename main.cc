@@ -1,3 +1,4 @@
+#include "CampusBuilding.h"
 #include "CyclicList.h"
 #include "Game.h"
 #include "Property.h"
@@ -156,6 +157,35 @@ int main(int argc, char ** argv) {
                     cout << "Trade of improved property is forbidden." << endl;
                     continue;
                 }
+                // check the player's improvements of the same type to ensure they don't have improvements
+                bool abort = false;
+                if (!isNum(give)) {
+                    Property *giveprop = findProp(give);
+                    for (auto p : currentp->getProperties()) {
+                        CampusBuilding *cb = dynamic_cast<CampusBuilding*>(p);
+                        CampusBuilding *givecb = dynamic_cast<CampusBuilding*>(giveprop);
+                        if (cb && givecb
+                            && cb->getMonopolyBlock() == givecb->getMonopolyBlock()
+                            && givecb->getImprovementCost() > 0) {
+                            cout << "Cannot trade: other properties in the same monopoly block as '" + give + "' have properties." << endl;
+                            abort = true;
+                            break;
+                        }
+                    }
+                }
+                if (!isNum(receive)) {
+                    Property *receiveprop = findProp(receive);
+                    for (auto p : currentp->getProperties()) {
+                        CampusBuilding *cb = dynamic_cast<CampusBuilding*>(p);
+                        CampusBuilding *receivecb = dynamic_cast<CampusBuilding*>(receiveprop);
+                        if (cb && receivecb && cb->getMonopolyBlock() == receivecb->getMonopolyBlock() && receivecb->getImprovementCost() > 0) {
+                            cout << "Cannot trade: other properties in the same monopoly block as '" + receive + "' have properties." << endl;
+                            abort = true;
+                            break;
+                        }
+                    }
+                }
+                if (abort) continue;
                 // tax players that are receiving mortgaged property
                 int giveTax = 0; // tax of property given out
                 int receiveTax = 0; // tax of property received
