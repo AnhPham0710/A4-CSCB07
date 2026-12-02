@@ -205,7 +205,7 @@ int main(int argc, char ** argv) {
                         if (receiveTax > 0) {
                             currentp -> giveMoney(receiveTax, game.getBank());
                         }
-                        game.settleDebt(cout);
+                        game.settleDebt();
                         cout << "You have successfully traded with " << receiver << endl;
                     } catch (const invalid_argument &e) {
                         cout << "Trade failed: " << e.what() << endl;
@@ -248,7 +248,7 @@ int main(int argc, char ** argv) {
 
                 if (choice == "sell") {
                     amount = -amount;
-                    game.settleDebt(cout);
+                    game.settleDebt();
                 }
                 else if (choice != "buy") {
                     cout << choice << " is neither <buy> nor <sell>." << endl;

@@ -450,7 +450,7 @@ Player *Game::getBank() {
     return &bank;
 }
 
-void Game::settleDebt(ostream &out) {
+void Game::settleDebt() {
     if (!debt) {
         return;
     }

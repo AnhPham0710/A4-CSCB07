@@ -81,7 +81,7 @@ class Game: public Subject {
         int debtAmount() const;
         // if amount is greater than the amount owed, it will just pay off accordingly
         void payDebt(int amount);
-        void settleDebt(ostream &out);
+        void settleDebt();
         Player *getBank();
 };
 
