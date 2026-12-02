@@ -67,6 +67,11 @@ int main(int argc, char ** argv) {
                     cin.ignore(9999, '\n');
                     continue;
                 }
+                if (game.isInDebt()) {
+                    cout << "You are in debt, and are forbidden to roll." << endl;
+                    cin.ignore(9999, '\n');
+                    continue;
+                }
                 int roll1 = 0, roll2 = 0;
                 if (testmode) {
                     string line;
