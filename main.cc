@@ -306,10 +306,12 @@ void newGame() {
         cin >> playerName;
         cout << "Choose your character: ";
         cin >> character;
-        // if (!checkChar(character)){
-        //     cout << "Please choose a valid character: ";
-        //     cin >> character;
-        // }
+        if (!checkChar(character) && !testmode){
+            cout << character << " is not a valid character." << endl;
+            cout << "Valid characters: 'R', 'B', 'D', 'P', 'S', '$', 'L', 'H'" << endl;
+            cout << "Please choose a valid character: ";
+            cin >> character;
+        }
         bool isDuplicate = false;
         do {
             isDuplicate = false;
