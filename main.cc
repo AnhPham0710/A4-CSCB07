@@ -252,6 +252,7 @@ int main(int argc, char ** argv) {
                 }
                 else if (choice != "buy") {
                     cout << choice << " is neither <buy> nor <sell>." << endl;
+                    continue;
                 }
 
                 try {
