@@ -79,7 +79,9 @@ vector<Property*> Game::bankrupt() {
     // sell all improvements at half price that will goes to the creditor
     for (Property *p : debtor.getProperties()) {
         if (auto *cb = dynamic_cast<CampusBuilding*>(p); cb && cb->getImprovementCount() > 0) {
-            string r = cb->updateImprovementCount(0);            // "payment BANK <owner> <refund>"
+            string r = cb->updateImprovementCount(0); // "payment BANK <owner> <refund>"
+
+            stringstream ss(r);
             int refund = stoi(r.substr(r.rfind(' ') + 1));
             debtor.changeMoney(refund);
             out << "Improvements on " << cb -> getName() << " sold for $" << refund << "." << endl;
