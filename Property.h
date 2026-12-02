@@ -32,6 +32,7 @@ public:
     void updateOwnCount(int newCount);
     string onLandMessage(string player) override;
     virtual string landed(string player) override;
+    virtual string getMonopolyBlock() const = 0;
 };
 
 #endif

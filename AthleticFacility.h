@@ -15,6 +15,7 @@ public:
                      string owner = "BANK",
                      int improvementCount = 0);
     string landed(string player) override;
+    string getMonopolyBlock() const override;
 };
 
 #endif

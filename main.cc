@@ -206,11 +206,29 @@ int main(int argc, char ** argv) {
                 cin >> sproperty;
                 // check if the chosen property can be mortgaged
                 if (game.checkOwnership(currentp, sproperty)) {
-                    int imprCount = dynamic_cast<Property*>(game.getStateTiles()[game.findTilePos(sproperty)].get()) -> getImprovementCount();
+                    Property *sprop = dynamic_cast<Property*>(game.getStateTiles()[game.findTilePos(sproperty)].get());
+                    if (!sprop) {
+                        cout << sproperty << " is not a property." << endl;
+                        continue;
+                    }
+                    int imprCount = sprop -> getImprovementCount();
+                    int monopolyImprCount = 0;
+                    for (auto *p : currentp -> getProperties()) {
+                        if (p -> getMonopolyBlock() == sprop -> getMonopolyBlock()) {
+                            monopolyImprCount += max(p->getImprovementCount(), 0);
+                        }
+                    }
                     if (imprCount > 0) {
                         cout << sproperty << " cannot be mortgaged, as it has improvements." << endl;
-                    } else if (imprCount < 0) {
+                        continue;
+                    }
+                    else if (monopolyImprCount > 0) {
+                        cout << sproperty << " cannot be mortgaged, as other properties of monopoly block has improvements." << endl;
+                        continue;
+                    }
+                    else if (imprCount < 0) {
                         cout << sproperty << " cannot be mortgaged, as it is already mortgaged." << endl;
+                        continue;
                     }
                     else {
                         game.parseMsg(currentp->mortgage(sproperty));

@@ -23,3 +23,7 @@ string AthleticFacility::landed(string player) {
     msg += player + " " + getOwner();
     return msg;
 }
+
+string AthleticFacility::getMonopolyBlock() const {
+    return "AthleticFacility";
+}

@@ -26,6 +26,7 @@ public:
     string updateImprovementCount(int newCount, bool loadingGame = false);
     int getImprovementCost() const;
     int getValue() const override;
+    string getMonopolyBlock() const override;
 };
 
 #endif

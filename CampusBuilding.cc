@@ -53,3 +53,7 @@ int CampusBuilding::getValue() const {
     }
     return value;
 }
+
+string CampusBuilding::getMonopolyBlock() const {
+    return monopolyBlock;
+}
