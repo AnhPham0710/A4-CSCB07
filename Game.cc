@@ -457,6 +457,28 @@ void Game::payDebt(int amount) {
     }
 }
 
+void Game::settleDebt(ostream &out) {
+    if (!debt) {
+        return;
+    }
+    Player *debtor = resolvePlayer(debt->debtor);
+    // checking for maximum amount of payment that can be made below the threshold
+    int pay = min(max(debtor->getMoney(), 0), debt->amount);
+    if (pay == 0) {
+        return;
+    }
+
+    string creditor = debt->creditor;
+    payDebt(pay);
+    out << debtor->getName() << "Paid $" << pay << " toward the debt owed to " << creditor << ".";
+    if (debt) {
+        out << " Still owes $" << debt->amount << "." << endl;
+    }
+    else {
+        out << " Debt fully paid!" << endl;
+    }
+}
+
 // note: we are currently hardcoding the positions, but we can worry about fixing that later
 // specific game values are also hardcoded
 // however, should we change this, OSAP should always be 0

@@ -152,6 +152,7 @@ int main(int argc, char ** argv) {
                 if (response == 'y') {
                     try {
                         currentp->trade(receiverp, give, receive);
+                        game.settleDebt(cout);
                         cout << "You have successfully traded with " << receiver << endl;
                     } catch (const invalid_argument &e) {
                         cout << "Trade failed: " << e.what() << endl;
@@ -192,7 +193,10 @@ int main(int argc, char ** argv) {
                     }
                 }
 
-                if (choice == "sell") amount = -amount;
+                if (choice == "sell") {
+                    amount = -amount;
+                    game.settleDebt(cout);
+                }
                 else if (choice != "buy") {
                     cout << choice << " is neither <buy> nor <sell>." << endl;
                 }
@@ -275,35 +279,6 @@ int main(int argc, char ** argv) {
                 // check if there are properties that needs to be auctioned
                 for (auto p : auctionProp) {
                     auction(p);
-                }
-            }
-            else if (cmd == "debt") { // player attempts to pay off debt
-                // check if player is in debt
-                string payAmount;
-                cin >> payAmount;
-                int debtAmount = game.debtAmount();
-                if (debtAmount == -1) {
-                    cout << "You are currently not in debt." << endl;
-                    continue;
-                }
-                if (!isNum(payAmount) || stoi(payAmount) == 0) {
-                    cout << "Please enter valid amount to pay." << endl;
-                    continue;
-                }
-                else if (currentp -> getMoney() < stoi(payAmount)) {
-                    cout << "You currently do not have $" << payAmount << "." << endl;
-                    continue;
-                }
-                // resolve payment accordingly
-                int debtPay = min(stoi(payAmount), debtAmount);
-                game.payDebt(debtPay);
-                // check debtAmount after payment has been made
-                debtAmount = game.debtAmount();
-                if (debtAmount == -1) {
-                    cout << "Congratulations, you have fully paid off your debt!" << endl;
-                }
-                else {
-                    cout << "You still owe $" << debtAmount << "." << endl;
                 }
             }
             else if (cmd == "asset"){ //curent player displays their assets
