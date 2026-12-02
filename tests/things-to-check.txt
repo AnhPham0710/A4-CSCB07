@@ -21,7 +21,7 @@ does mortagage work?
 - *can* mortage when other properties in same block have improvements (specs allows it) (tested)
 - gain money/pay money when mortgage/unmortgaging (tested)
 - player receiving a mortagaged property must pay a fee
-- cannot mortgage a property that is in monopoly with other improved property
+- cannot mortgage a property that is in monopoly with other improved property (tested)
 
 quickly check residence & athletic facility functionality
 (tested)
